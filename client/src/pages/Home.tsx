@@ -250,20 +250,20 @@ export default function Home() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden">
-      <aside className="w-80 border-r bg-sidebar flex flex-col">
-        <div className="p-6 border-b border-sidebar-border">
-          <h1 className="text-xl font-semibold text-sidebar-foreground" data-testid="text-app-title">
-            Speedoc Vaccination Assistant
+      <aside className="w-80 border-r bg-sidebar flex flex-col shadow-sm">
+        <div className="p-6 border-b border-sidebar-border bg-white">
+          <h1 className="text-2xl font-bold text-sidebar-foreground tracking-tight" data-testid="text-app-title">
+            Speedoc
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Quick clinical note generation
+          <p className="text-sm text-muted-foreground mt-1 font-medium">
+            Vaccination Assistant
           </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground px-3 mb-2">
-              SELECT MILESTONE
+        <div className="flex-1 overflow-y-auto p-5">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3 mb-3">
+              Select Milestone
             </p>
             {templates.length > 0 ? (
               templates.map((template) => (
@@ -281,10 +281,10 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="p-4 border-t border-sidebar-border">
+        <div className="p-5 border-t border-sidebar-border bg-white">
           <Button
             variant="outline"
-            className="w-full justify-start"
+            className="w-full justify-start font-medium"
             onClick={() => setIsSettingsOpen(true)}
             data-testid="button-open-settings"
           >
@@ -294,23 +294,23 @@ export default function Home() {
         </div>
       </aside>
 
-      <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="border-b p-4 flex items-center justify-between">
+      <main className="flex-1 flex flex-col overflow-hidden bg-slate-50">
+        <header className="border-b bg-white p-6 shadow-sm flex items-center justify-between">
           <div>
-            <h2 className="font-semibold text-foreground" data-testid="text-selected-milestone">
+            <h2 className="text-xl font-bold text-foreground tracking-tight" data-testid="text-selected-milestone">
               {selectedTemplate?.name || "No milestone selected"}
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground mt-0.5">
               {selectedTemplate ? `${selectedTemplate.vaccines.filter(v => v.checked).length} vaccines selected` : ""}
             </p>
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-4xl mx-auto space-y-6">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium">CDS done during this visit?</Label>
+            <div className="bg-white rounded-lg shadow-sm border border-card-border p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base font-semibold text-foreground">Visit Questions</h3>
                 <Button
                   variant="outline"
                   size="sm"
@@ -319,112 +319,118 @@ export default function Home() {
                   className="gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  Reset Questions
+                  Reset
                 </Button>
               </div>
-              <RadioGroup value={cdsDone} onValueChange={(value) => setCdsDone(value as "yes" | "no" | "other")}>
-                <div className="flex flex-col space-y-3">
-                  <div className="flex items-center space-x-6">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="yes" id="cds-yes" data-testid="radio-cds-yes" />
-                      <Label htmlFor="cds-yes" className="font-normal cursor-pointer">Yes</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="no" id="cds-no" data-testid="radio-cds-no" />
-                      <Label htmlFor="cds-no" className="font-normal cursor-pointer">No</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="other" id="cds-other" data-testid="radio-cds-other" />
-                      <Label htmlFor="cds-other" className="font-normal cursor-pointer">Other</Label>
-                    </div>
-                  </div>
-                  {cdsDone === "other" && (
-                    <Textarea
-                      placeholder="Enter CDS details..."
-                      value={cdsFreeText}
-                      onChange={(e) => setCdsFreeText(e.target.value)}
-                      className="min-h-20 resize-none"
-                      data-testid="input-cds-freetext"
-                    />
-                  )}
-                </div>
-              </RadioGroup>
-            </div>
-
-            {selectedTemplate && selectedTemplate.vaccines.some(v => !v.checked) && (
-              <div className="space-y-3">
-                <Label className="text-sm font-medium">Optional vaccines done?</Label>
+              
+              <div className="space-y-5">
                 <div className="space-y-3">
-                  {selectedTemplate.vaccines
-                    .filter(v => !v.checked)
-                    .map((vaccine, index) => (
-                      <div key={`${vaccine.name}-${index}`} className="space-y-2">
-                        <Label className="text-sm font-medium text-muted-foreground">{vaccine.name}</Label>
-                        <RadioGroup 
-                          value={optionalVaccineSelections[vaccine.name] === true ? "yes" : "no"} 
-                          onValueChange={(value) => {
-                            setOptionalVaccineSelections(prev => ({
-                              ...prev,
-                              [vaccine.name]: value === "yes"
-                            }));
-                          }}
-                        >
-                          <div className="flex items-center space-x-6">
-                            <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="yes" id={`${vaccine.name}-yes`} />
-                              <Label htmlFor={`${vaccine.name}-yes`} className="font-normal cursor-pointer">Yes</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                              <RadioGroupItem value="no" id={`${vaccine.name}-no`} />
-                              <Label htmlFor={`${vaccine.name}-no`} className="font-normal cursor-pointer">No</Label>
-                            </div>
-                          </div>
-                        </RadioGroup>
+                  <Label className="text-sm font-medium">CDS done during this visit?</Label>
+                  <RadioGroup value={cdsDone} onValueChange={(value) => setCdsDone(value as "yes" | "no" | "other")}>
+                    <div className="flex flex-col space-y-3">
+                      <div className="flex items-center space-x-6">
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="yes" id="cds-yes" data-testid="radio-cds-yes" />
+                          <Label htmlFor="cds-yes" className="font-normal cursor-pointer">Yes</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="no" id="cds-no" data-testid="radio-cds-no" />
+                          <Label htmlFor="cds-no" className="font-normal cursor-pointer">No</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="other" id="cds-other" data-testid="radio-cds-other" />
+                          <Label htmlFor="cds-other" className="font-normal cursor-pointer">Other</Label>
+                        </div>
                       </div>
-                    ))}
-                </div>
-              </div>
-            )}
-
-            {selectedTemplate && Object.entries(optionalVaccineSelections).some(
-              ([vaccineName, isSelected]) => 
-                isSelected === true && !vaccineName.toLowerCase().includes('influenza')
-            ) && (
-              <div className="space-y-3">
-                <Label className="text-sm font-medium">Mode of payment</Label>
-                <RadioGroup value={paymentMode} onValueChange={(value) => setPaymentMode(value as "cda" | "credit_card" | "paynow" | "other")}>
-                  <div className="flex flex-col space-y-3">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="cda" id="payment-cda" data-testid="radio-payment-cda" />
-                        <Label htmlFor="payment-cda" className="font-normal cursor-pointer">CDA</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="credit_card" id="payment-credit" data-testid="radio-payment-credit" />
-                        <Label htmlFor="payment-credit" className="font-normal cursor-pointer">Credit Card</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="paynow" id="payment-paynow" data-testid="radio-payment-paynow" />
-                        <Label htmlFor="payment-paynow" className="font-normal cursor-pointer">Paynow</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="other" id="payment-other" data-testid="radio-payment-other" />
-                        <Label htmlFor="payment-other" className="font-normal cursor-pointer">Other</Label>
-                      </div>
+                      {cdsDone === "other" && (
+                        <Textarea
+                          placeholder="Enter CDS details..."
+                          value={cdsFreeText}
+                          onChange={(e) => setCdsFreeText(e.target.value)}
+                          className="min-h-20 resize-none"
+                          data-testid="input-cds-freetext"
+                        />
+                      )}
                     </div>
-                    {paymentMode === "other" && (
-                      <Textarea
-                        placeholder="Enter payment details..."
-                        value={paymentOtherText}
-                        onChange={(e) => setPaymentOtherText(e.target.value)}
-                        className="min-h-20 resize-none"
-                        data-testid="input-payment-other"
-                      />
-                    )}
+                  </RadioGroup>
+                </div>
+
+                {selectedTemplate && selectedTemplate.vaccines.some(v => !v.checked) && (
+                  <div className="space-y-3">
+                    <Label className="text-sm font-medium">Optional vaccines done?</Label>
+                    <div className="space-y-3">
+                      {selectedTemplate.vaccines
+                        .filter(v => !v.checked)
+                        .map((vaccine, index) => (
+                          <div key={`${vaccine.name}-${index}`} className="space-y-2">
+                            <Label className="text-sm font-medium text-muted-foreground">{vaccine.name}</Label>
+                            <RadioGroup 
+                              value={optionalVaccineSelections[vaccine.name] === true ? "yes" : "no"} 
+                              onValueChange={(value) => {
+                                setOptionalVaccineSelections(prev => ({
+                                  ...prev,
+                                  [vaccine.name]: value === "yes"
+                                }));
+                              }}
+                            >
+                              <div className="flex items-center space-x-6">
+                                <div className="flex items-center space-x-2">
+                                  <RadioGroupItem value="yes" id={`${vaccine.name}-yes`} />
+                                  <Label htmlFor={`${vaccine.name}-yes`} className="font-normal cursor-pointer">Yes</Label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                  <RadioGroupItem value="no" id={`${vaccine.name}-no`} />
+                                  <Label htmlFor={`${vaccine.name}-no`} className="font-normal cursor-pointer">No</Label>
+                                </div>
+                              </div>
+                            </RadioGroup>
+                          </div>
+                        ))}
+                    </div>
                   </div>
-                </RadioGroup>
+                )}
+
+                {selectedTemplate && Object.entries(optionalVaccineSelections).some(
+                  ([vaccineName, isSelected]) => 
+                    isSelected === true && !vaccineName.toLowerCase().includes('influenza')
+                ) && (
+                  <div className="space-y-3">
+                    <Label className="text-sm font-medium">Mode of payment</Label>
+                    <RadioGroup value={paymentMode} onValueChange={(value) => setPaymentMode(value as "cda" | "credit_card" | "paynow" | "other")}>
+                      <div className="flex flex-col space-y-3">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="cda" id="payment-cda" data-testid="radio-payment-cda" />
+                            <Label htmlFor="payment-cda" className="font-normal cursor-pointer">CDA</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="credit_card" id="payment-credit" data-testid="radio-payment-credit" />
+                            <Label htmlFor="payment-credit" className="font-normal cursor-pointer">Credit Card</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="paynow" id="payment-paynow" data-testid="radio-payment-paynow" />
+                            <Label htmlFor="payment-paynow" className="font-normal cursor-pointer">Paynow</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="other" id="payment-other" data-testid="radio-payment-other" />
+                            <Label htmlFor="payment-other" className="font-normal cursor-pointer">Other</Label>
+                          </div>
+                        </div>
+                        {paymentMode === "other" && (
+                          <Textarea
+                            placeholder="Enter payment details..."
+                            value={paymentOtherText}
+                            onChange={(e) => setPaymentOtherText(e.target.value)}
+                            className="min-h-20 resize-none"
+                            data-testid="input-payment-other"
+                          />
+                        )}
+                      </div>
+                    </RadioGroup>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
 
             <AdditionalNotesInput 
               value={additionalNotes}
