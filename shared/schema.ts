@@ -12,7 +12,6 @@ export const milestoneTemplateSchema = z.object({
   name: z.string(),
   vaccines: z.array(vaccineSchema),
   additionalNotes: z.string().optional(),
-  cdsDone: z.enum(["yes", "no"]).default("no"),
 });
 
 export const globalVaccineLotSchema = z.object({
@@ -25,7 +24,9 @@ export type MilestoneTemplate = z.infer<typeof milestoneTemplateSchema>;
 export type GlobalVaccineLot = z.infer<typeof globalVaccineLotSchema>;
 
 export const insertVaccineSchema = vaccineSchema;
+export const insertGlobalVaccineLotSchema = globalVaccineLotSchema;
 export const insertMilestoneTemplateSchema = milestoneTemplateSchema.omit({ id: true });
 
 export type InsertVaccine = z.infer<typeof insertVaccineSchema>;
+export type InsertGlobalVaccineLot = z.infer<typeof insertGlobalVaccineLotSchema>;
 export type InsertMilestoneTemplate = z.infer<typeof insertMilestoneTemplateSchema>;

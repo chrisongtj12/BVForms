@@ -1,4 +1,4 @@
-import { MilestoneTemplate } from "@shared/schema";
+import { MilestoneTemplate, GlobalVaccineLot } from "@shared/schema";
 
 const PNEUMOCOCCAL_VACCINES = ['Prevenar 13', 'PCV15', 'PCV20'];
 

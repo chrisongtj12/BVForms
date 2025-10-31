@@ -27,13 +27,36 @@ export default function Home() {
     if (savedTemplates) {
       try {
         const parsedTemplates = JSON.parse(savedTemplates);
-        setTemplates(parsedTemplates);
-        setSelectedMilestoneId(parsedTemplates[0]?.id || "");
-      } catch {
+        
+        // Migration: Ensure all vaccines have the 'checked' property
+        let needsMigration = false;
+        const migratedTemplates = parsedTemplates.map((template: any) => {
+          const migratedVaccines = template.vaccines.map((vaccine: any) => {
+            if (vaccine.checked === undefined) {
+              needsMigration = true;
+              return { ...vaccine, checked: true };
+            }
+            return vaccine;
+          });
+          return { ...template, vaccines: migratedVaccines };
+        });
+        
+        // Persist migrated data back to localStorage to avoid repeated migration
+        if (needsMigration) {
+          console.log('Migrated templates with checked properties');
+          localStorage.setItem("vaccineTemplates", JSON.stringify(migratedTemplates));
+        }
+        
+        console.log('Loaded templates:', migratedTemplates);
+        setTemplates(migratedTemplates);
+        setSelectedMilestoneId(migratedTemplates[0]?.id || "");
+      } catch (error) {
+        console.error('Error loading templates from localStorage:', error);
         setTemplates(defaultTemplates);
         setSelectedMilestoneId(defaultTemplates[0].id);
       }
     } else {
+      console.log('No saved templates, using defaults');
       setTemplates(defaultTemplates);
       setSelectedMilestoneId(defaultTemplates[0].id);
     }
@@ -42,7 +65,8 @@ export default function Home() {
       try {
         const parsedGlobalLots = JSON.parse(savedGlobalLots);
         setGlobalVaccineLots(parsedGlobalLots);
-      } catch {
+      } catch (error) {
+        console.error('Error loading global lots from localStorage:', error);
         setGlobalVaccineLots([]);
       }
     } else {
@@ -69,6 +93,9 @@ export default function Home() {
 
   const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
 
+  console.log('Current templates:', templates);
+  console.log('Selected milestone:', selectedMilestoneId);
+
   return (
     <div className="flex h-screen w-full overflow-hidden">
       <aside className="w-80 border-r bg-sidebar flex flex-col">
@@ -86,15 +113,19 @@ export default function Home() {
             <p className="text-xs font-medium text-muted-foreground px-3 mb-2">
               SELECT MILESTONE
             </p>
-            {templates.length > 0 && templates.map((template) => (
-              <MilestoneButton
-                key={template.id}
-                name={template.name}
-                vaccineCount={template.vaccines.filter(v => v.checked).length}
-                isActive={selectedMilestoneId === template.id}
-                onClick={() => setSelectedMilestoneId(template.id)}
-              />
-            ))}
+            {templates.length > 0 ? (
+              templates.map((template) => (
+                <MilestoneButton
+                  key={template.id}
+                  name={template.name}
+                  vaccineCount={template.vaccines.filter(v => v.checked).length}
+                  isActive={selectedMilestoneId === template.id}
+                  onClick={() => setSelectedMilestoneId(template.id)}
+                />
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground px-3">Loading...</p>
+            )}
           </div>
         </div>
 
@@ -118,7 +149,7 @@ export default function Home() {
               {selectedTemplate?.name || "No milestone selected"}
             </h2>
             <p className="text-sm text-muted-foreground">
-              {selectedTemplate ? `${selectedTemplate.vaccines.length} vaccines configured` : ""}
+              {selectedTemplate ? `${selectedTemplate.vaccines.filter(v => v.checked).length} vaccines selected` : ""}
             </p>
           </div>
         </header>
@@ -130,11 +161,11 @@ export default function Home() {
               <RadioGroup value={cdsDone} onValueChange={(value) => setCdsDone(value as "yes" | "no")}>
                 <div className="flex items-center space-x-6">
                   <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="yes" id="cds-yes" />
+                    <RadioGroupItem value="yes" id="cds-yes" data-testid="radio-cds-yes" />
                     <Label htmlFor="cds-yes" className="font-normal cursor-pointer">Yes</Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="no" id="cds-no" />
+                    <RadioGroupItem value="no" id="cds-no" data-testid="radio-cds-no" />
                     <Label htmlFor="cds-no" className="font-normal cursor-pointer">No</Label>
                   </div>
                 </div>
