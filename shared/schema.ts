@@ -12,6 +12,7 @@ export const milestoneTemplateSchema = z.object({
   name: z.string(),
   vaccines: z.array(vaccineSchema),
   additionalNotes: z.string().optional(),
+  cdsDone: z.enum(["yes", "no"]).default("no"),
 });
 
 export const globalVaccineLotSchema = z.object({
