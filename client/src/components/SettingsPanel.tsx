@@ -22,6 +22,7 @@ const DEFAULT_VACCINES = [
   "Prevenar 13",
   "PCV15",
   "PCV20",
+  "Rotarix",
   "MMR",
   "Varicella",
   "Influenza",
@@ -30,22 +31,25 @@ const DEFAULT_VACCINES = [
 
 export default function SettingsPanel({ isOpen, onClose, templates, onSave, globalVaccineLots }: SettingsPanelProps) {
   const [selectedMilestone, setSelectedMilestone] = useState<string>(templates[0]?.id || "");
-  const [editedTemplates, setEditedTemplates] = useState<MilestoneTemplate[]>([]);
-  const [editedGlobalLots, setEditedGlobalLots] = useState<GlobalVaccineLot[]>([]);
+  const [editedTemplates, setEditedTemplates] = useState<MilestoneTemplate[]>(templates);
+  const [editedGlobalLots, setEditedGlobalLots] = useState<GlobalVaccineLot[]>(globalVaccineLots);
 
-  // Update edited state when props change
+  // Update edited state when props change OR when panel opens
   useEffect(() => {
-    if (templates.length > 0) {
+    if (isOpen && templates.length > 0) {
+      console.log('Settings panel opened, loading templates:', templates);
       setEditedTemplates(templates);
+      if (!selectedMilestone && templates[0]?.id) {
+        setSelectedMilestone(templates[0].id);
+      }
     }
-    if (!selectedMilestone && templates[0]?.id) {
-      setSelectedMilestone(templates[0].id);
-    }
-  }, [templates]);
+  }, [isOpen, templates]);
 
   useEffect(() => {
-    setEditedGlobalLots(globalVaccineLots);
-  }, [globalVaccineLots]);
+    if (isOpen) {
+      setEditedGlobalLots(globalVaccineLots);
+    }
+  }, [isOpen, globalVaccineLots]);
 
   const handleVaccineChange = (milestoneId: string, vaccineIndex: number, field: keyof Vaccine, value: string) => {
     setEditedTemplates(prev => prev.map(template => {
