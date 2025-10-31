@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 export const vaccineSchema = z.object({
@@ -14,14 +15,8 @@ export const milestoneTemplateSchema = z.object({
   additionalNotes: z.string().optional(),
 });
 
-export const globalVaccineLotSchema = z.object({
-  vaccineName: z.string(),
-  lotNumber: z.string(),
-});
-
 export type Vaccine = z.infer<typeof vaccineSchema>;
 export type MilestoneTemplate = z.infer<typeof milestoneTemplateSchema>;
-export type GlobalVaccineLot = z.infer<typeof globalVaccineLotSchema>;
 
 export const insertVaccineSchema = vaccineSchema;
 export const insertMilestoneTemplateSchema = milestoneTemplateSchema.omit({ id: true });
