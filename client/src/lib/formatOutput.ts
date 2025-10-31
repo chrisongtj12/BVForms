@@ -60,7 +60,7 @@ export function formatClinicalNotes(
 
   // Add table start marker for UI to detect
   output += `[TABLE_START]\n`;
-  
+
   // Find the maximum width for each column to ensure proper alignment with spaces
   const maxVaccineNameWidth = Math.max(
     'Vaccine Name'.length,
