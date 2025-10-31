@@ -1,16 +1,44 @@
 # Design Guidelines: Speedoc Vaccination Form Assistant
 
-## Design Approach: Design System - Medical Productivity
+## Design Approach: Speedoc Medical Brand
 
-**Selected Approach:** Clean, efficiency-focused design system inspired by modern clinical software and productivity tools (Linear, Notion, healthcare dashboards)
+**Selected Approach:** Professional healthcare design system matching Speedoc's brand identity - clean, trustworthy, and approachable medical aesthetic
 
-**Rationale:** This is a utility application for medical professionals requiring speed, clarity, and reliability. The design prioritizes information density, quick task completion, and minimal cognitive load during busy clinical workflows.
+**Rationale:** This is a utility application for Speedoc medical professionals requiring speed, clarity, and reliability. The design mirrors Speedoc's website aesthetic with their signature teal branding, light backgrounds, and professional healthcare feel.
 
 **Key Principles:**
 - Clinical clarity: Clear hierarchy and scannable information
 - Speed-first: Minimize clicks and cognitive overhead
-- Professional trust: Medical-grade precision and consistency
+- Professional trust: Medical-grade precision and consistency matching Speedoc brand
 - Workflow optimization: Single-page application with persistent context
+- Brand alignment: Speedoc teal accent color and clean, light design language
+
+---
+
+## Color Palette
+
+**Primary Brand Color (Speedoc Teal):**
+- Primary: HSL(185, 60%, 55%) - #4DB8C4 - Used for primary actions, accents, active states
+- Primary Hover: HSL(185, 60%, 48%) - Darker teal for hover states
+
+**Neutral Backgrounds:**
+- Background: Pure white #FFFFFF
+- Card Background: Very light gray HSL(220, 9%, 98%)
+- Sidebar Background: Soft gray HSL(220, 12%, 97%)
+
+**Text Colors:**
+- Primary Text: Dark gray HSL(220, 13%, 18%) - Main content
+- Secondary Text: Medium gray HSL(220, 9%, 46%) - Supporting text
+- Tertiary Text: Light gray HSL(220, 9%, 62%) - Least important
+
+**Borders & Dividers:**
+- Light borders: HSL(220, 13%, 91%)
+- Card borders: HSL(220, 9%, 93%)
+- Subtle dividers: HSL(220, 9%, 95%)
+
+**Semantic Colors:**
+- Success: HSL(142, 71%, 45%) - Confirmation states
+- Destructive: HSL(0, 84%, 60%) - Warnings/delete actions
 
 ---
 
