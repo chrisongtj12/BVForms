@@ -96,8 +96,11 @@ export function formatClinicalNotes(
     output += `CDS Done by you during this visit?: ${cdsFreeText.trim()}\n`;
   }
 
-  // Add payment mode if optional vaccines were selected
-  const hasOptionalVaccines = Object.values(optionalVaccineSelections).some(v => v === true);
+  // Add payment mode if optional vaccines were selected (excluding Influenza)
+  const hasOptionalVaccines = Object.entries(optionalVaccineSelections).some(
+    ([vaccineName, isSelected]) => 
+      isSelected === true && !vaccineName.toLowerCase().includes('influenza')
+  );
   if (hasOptionalVaccines) {
     output += `\n`;
     if (paymentMode === "cda") {

@@ -387,7 +387,10 @@ export default function Home() {
               </div>
             )}
 
-            {selectedTemplate && Object.values(optionalVaccineSelections).some(v => v === true) && (
+            {selectedTemplate && Object.entries(optionalVaccineSelections).some(
+              ([vaccineName, isSelected]) => 
+                isSelected === true && !vaccineName.toLowerCase().includes('influenza')
+            ) && (
               <div className="space-y-3">
                 <Label className="text-sm font-medium">Mode of payment</Label>
                 <RadioGroup value={paymentMode} onValueChange={(value) => setPaymentMode(value as "cda" | "credit_card" | "paynow" | "other")}>
