@@ -1,9 +1,11 @@
+
 import { z } from "zod";
 
 export const vaccineSchema = z.object({
   name: z.string(),
   dosageSequence: z.string(),
   lotNumber: z.string(),
+  checked: z.boolean().default(true),
 });
 
 export const milestoneTemplateSchema = z.object({

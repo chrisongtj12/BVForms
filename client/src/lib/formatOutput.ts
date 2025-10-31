@@ -1,17 +1,29 @@
 
 import { MilestoneTemplate } from "@shared/schema";
 
+const PNEUMOCOCCAL_VACCINES = ['Prevenar 13', 'PCV15', 'PCV20'];
+
 export function formatClinicalNotes(template: MilestoneTemplate, additionalNotes: string): string {
   const today = new Date().toLocaleDateString('en-GB');
   
-  // Filter out Child Developmental Screening from vaccine table
-  const vaccinesForTable = template.vaccines.filter(
-    v => !v.name.toLowerCase().includes('child developmental screening')
+  // Filter checked vaccines and exclude Child Developmental Screening from vaccine table
+  let checkedVaccines = template.vaccines.filter(
+    v => v.checked && !v.name.toLowerCase().includes('child developmental screening')
   );
+  
+  // Handle pneumococcal vaccine exclusivity
+  const checkedPneumococcal = checkedVaccines.filter(v => 
+    PNEUMOCOCCAL_VACCINES.includes(v.name)
+  );
+  
+  // If PCV15 or PCV20 is checked, exclude Prevenar 13
+  if (checkedPneumococcal.some(v => v.name === 'PCV15' || v.name === 'PCV20')) {
+    checkedVaccines = checkedVaccines.filter(v => v.name !== 'Prevenar 13');
+  }
   
   // Check if CDS was included
   const hasCDS = template.vaccines.some(
-    v => v.name.toLowerCase().includes('child developmental screening')
+    v => v.checked && v.name.toLowerCase().includes('child developmental screening')
   );
   
   let output = `Date of Visit: ${today}\n\n`;
@@ -25,8 +37,8 @@ export function formatClinicalNotes(template: MilestoneTemplate, additionalNotes
   // Create table header
   output += `Vaccine Name\tDosage Sequence\tLot Number\n`;
   
-  // Add each vaccine as a table row
-  vaccinesForTable.forEach(vaccine => {
+  // Add each checked vaccine as a table row
+  checkedVaccines.forEach(vaccine => {
     output += `${vaccine.name}\t${vaccine.dosageSequence}\t${vaccine.lotNumber}\n`;
   });
   
