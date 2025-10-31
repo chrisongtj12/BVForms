@@ -6,8 +6,11 @@ export function formatClinicalNotes(
   template: MilestoneTemplate,
   additionalNotes: string,
   globalVaccineLots: GlobalVaccineLot[],
-  cdsDone: "yes" | "no" = "no",
-  optionalVaccineSelections: Record<string, boolean> = {}
+  cdsDone: "yes" | "no" | "other" = "no",
+  cdsFreeText: string = "",
+  optionalVaccineSelections: Record<string, boolean> = {},
+  paymentMode: "cda" | "credit_card" | "paynow" | "other" = "cda",
+  paymentOtherText: string = ""
 ): string {
   const today = new Date().toLocaleDateString('en-GB');
 
@@ -71,8 +74,25 @@ export function formatClinicalNotes(
 
   if (cdsDone === "yes") {
     output += `CDS Done by you during this visit?: Yes\n`;
-  } else {
+  } else if (cdsDone === "no") {
     output += `CDS Done by you during this visit?: No\n`;
+  } else if (cdsDone === "other" && cdsFreeText.trim()) {
+    output += `CDS Done by you during this visit?: ${cdsFreeText.trim()}\n`;
+  }
+
+  // Add payment mode if optional vaccines were selected
+  const hasOptionalVaccines = Object.values(optionalVaccineSelections).some(v => v === true);
+  if (hasOptionalVaccines) {
+    output += `\n`;
+    if (paymentMode === "cda") {
+      output += `Mode of payment: CDA\n`;
+    } else if (paymentMode === "credit_card") {
+      output += `Mode of payment: Credit Card\n`;
+    } else if (paymentMode === "paynow") {
+      output += `Mode of payment: Paynow\n`;
+    } else if (paymentMode === "other" && paymentOtherText.trim()) {
+      output += `Mode of payment: ${paymentOtherText.trim()}\n`;
+    }
   }
 
   return output;
