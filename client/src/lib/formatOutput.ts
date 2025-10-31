@@ -71,16 +71,16 @@ export function formatClinicalNotes(
     ...checkedVaccines.map(v => v.dosageSequence.length)
   );
 
-  // Create table header with space padding for clipboard
-  const vaccineHeader = 'Vaccine Name'.padEnd(maxVaccineNameWidth + 4, ' ');
-  const dosageHeader = 'Dosage Sequence'.padEnd(maxDosageWidth + 4, ' ');
+  // Create table header with space padding for clipboard (increased spacing)
+  const vaccineHeader = 'Vaccine Name'.padEnd(maxVaccineNameWidth + 8, ' ');
+  const dosageHeader = 'Dosage Sequence'.padEnd(maxDosageWidth + 8, ' ');
   const lotHeader = 'Lot Number';
   output += `${vaccineHeader}${dosageHeader}${lotHeader}\n`;
 
-  // Add each checked vaccine as a table row with space padding
+  // Add each checked vaccine as a table row with space padding (increased spacing)
   checkedVaccines.forEach(vaccine => {
-    const vaccineName = vaccine.name.padEnd(maxVaccineNameWidth + 4, ' ');
-    const dosageSeq = vaccine.dosageSequence.padEnd(maxDosageWidth + 4, ' ');
+    const vaccineName = vaccine.name.padEnd(maxVaccineNameWidth + 8, ' ');
+    const dosageSeq = vaccine.dosageSequence.padEnd(maxDosageWidth + 8, ' ');
     const lotNum = vaccine.lotNumber;
     output += `${vaccineName}${dosageSeq}${lotNum}\n`;
   });
