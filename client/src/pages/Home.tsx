@@ -253,7 +253,7 @@ export default function Home() {
       <aside className="w-80 border-r bg-sidebar flex flex-col shadow-sm">
         <div className="p-6 border-b border-sidebar-border bg-white">
           <img 
-            src="/speedoc-logo.png" 
+            src="/speedoc-logo.png?v=2" 
             alt="Speedoc" 
             className="h-8 mb-2"
             data-testid="image-speedoc-logo"
