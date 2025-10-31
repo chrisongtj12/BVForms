@@ -7,11 +7,10 @@ import SettingsPanel from "@/components/SettingsPanel";
 import AdditionalNotesInput from "@/components/AdditionalNotesInput";
 import { defaultTemplates } from "@/lib/defaultTemplates";
 import { formatClinicalNotes } from "@/lib/formatOutput";
-import { MilestoneTemplate, GlobalVaccineLot } from "@shared/schema";
+import { MilestoneTemplate } from "@shared/schema";
 
 export default function Home() {
   const [templates, setTemplates] = useState<MilestoneTemplate[]>([]);
-  const [globalVaccineLots, setGlobalVaccineLots] = useState<GlobalVaccineLot[]>([]);
   const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>("");
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [generatedOutput, setGeneratedOutput] = useState("");
@@ -19,13 +18,11 @@ export default function Home() {
 
   useEffect(() => {
     const savedTemplates = localStorage.getItem("vaccineTemplates");
-    const savedGlobalLots = localStorage.getItem("globalVaccineLots");
-
     if (savedTemplates) {
       try {
-        const parsedTemplates = JSON.parse(savedTemplates);
-        setTemplates(parsedTemplates);
-        setSelectedMilestoneId(parsedTemplates[0]?.id || "");
+        const parsed = JSON.parse(savedTemplates);
+        setTemplates(parsed);
+        setSelectedMilestoneId(parsed[0]?.id || "");
       } catch {
         setTemplates(defaultTemplates);
         setSelectedMilestoneId(defaultTemplates[0].id);
@@ -34,34 +31,21 @@ export default function Home() {
       setTemplates(defaultTemplates);
       setSelectedMilestoneId(defaultTemplates[0].id);
     }
-
-    if (savedGlobalLots) {
-      try {
-        const parsedGlobalLots = JSON.parse(savedGlobalLots);
-        setGlobalVaccineLots(parsedGlobalLots);
-      } catch {
-        setGlobalVaccineLots([]);
-      }
-    } else {
-      setGlobalVaccineLots([]);
-    }
   }, []);
 
   useEffect(() => {
     if (selectedMilestoneId && templates.length > 0) {
       const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
       if (selectedTemplate) {
-        const output = formatClinicalNotes(selectedTemplate, additionalNotes, globalVaccineLots);
+        const output = formatClinicalNotes(selectedTemplate, additionalNotes);
         setGeneratedOutput(output);
       }
     }
-  }, [selectedMilestoneId, additionalNotes, templates, globalVaccineLots]);
+  }, [selectedMilestoneId, additionalNotes, templates]);
 
-  const handleSaveTemplates = (updatedTemplates: MilestoneTemplate[], updatedGlobalLots: GlobalVaccineLot[]) => {
-    setTemplates(updatedTemplates);
-    setGlobalVaccineLots(updatedGlobalLots);
-    localStorage.setItem("vaccineTemplates", JSON.stringify(updatedTemplates));
-    localStorage.setItem("globalVaccineLots", JSON.stringify(updatedGlobalLots));
+  const handleSaveTemplates = (newTemplates: MilestoneTemplate[]) => {
+    setTemplates(newTemplates);
+    localStorage.setItem("vaccineTemplates", JSON.stringify(newTemplates));
   };
 
   const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
@@ -126,7 +110,7 @@ export default function Home() {
               value={additionalNotes}
               onChange={setAdditionalNotes}
             />
-
+            
             <OutputDisplay content={generatedOutput} />
           </div>
         </div>
@@ -136,7 +120,6 @@ export default function Home() {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         templates={templates}
-        globalVaccineLots={globalVaccineLots}
         onSave={handleSaveTemplates}
       />
     </div>

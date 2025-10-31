@@ -1,37 +1,21 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { X, Save } from "lucide-react";
-import { MilestoneTemplate, Vaccine, GlobalVaccineLot } from "@shared/schema";
+import { MilestoneTemplate, Vaccine } from "@shared/schema";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 
 interface SettingsPanelProps {
   isOpen: boolean;
   onClose: () => void;
   templates: MilestoneTemplate[];
-  onSave: (templates: MilestoneTemplate[], globalLots: GlobalVaccineLot[]) => void;
-  globalVaccineLots: GlobalVaccineLot[];
+  onSave: (templates: MilestoneTemplate[]) => void;
 }
 
-const DEFAULT_VACCINES = [
-  "Hexaxim",
-  "Pentaxim",
-  "Prevenar 13",
-  "PCV15",
-  "PCV20",
-  "MMR",
-  "Varicella",
-  "Influenza",
-  "Havrix Jr"
-];
-
-export default function SettingsPanel({ isOpen, onClose, templates, onSave, globalVaccineLots }: SettingsPanelProps) {
+export default function SettingsPanel({ isOpen, onClose, templates, onSave }: SettingsPanelProps) {
   const [editedTemplates, setEditedTemplates] = useState<MilestoneTemplate[]>(templates);
-  const [editedGlobalLots, setEditedGlobalLots] = useState<GlobalVaccineLot[]>(globalVaccineLots);
   const [selectedMilestone, setSelectedMilestone] = useState<string>(templates[0]?.id || "");
 
   const handleVaccineChange = (milestoneId: string, vaccineIndex: number, field: keyof Vaccine, value: string) => {
@@ -48,23 +32,8 @@ export default function SettingsPanel({ isOpen, onClose, templates, onSave, glob
     }));
   };
 
-  const handleGlobalLotChange = (vaccineName: string, lotNumber: string) => {
-    setEditedGlobalLots(prev => {
-      const existing = prev.find(lot => lot.vaccineName === vaccineName);
-      if (existing) {
-        return prev.map(lot => 
-          lot.vaccineName === vaccineName 
-            ? { ...lot, lotNumber } 
-            : lot
-        );
-      } else {
-        return [...prev, { vaccineName, lotNumber }];
-      }
-    });
-  };
-
   const handleSave = () => {
-    onSave(editedTemplates, editedGlobalLots);
+    onSave(editedTemplates);
     onClose();
   };
 
@@ -77,7 +46,7 @@ export default function SettingsPanel({ isOpen, onClose, templates, onSave, glob
       <div className="fixed right-0 top-0 h-full w-full sm:w-[600px] bg-background border-l shadow-lg">
         <div className="flex flex-col h-full">
           <div className="flex items-center justify-between p-6 border-b">
-            <h2 className="text-lg font-semibold" data-testid="text-settings-title">Vaccine Settings</h2>
+            <h2 className="text-lg font-semibold" data-testid="text-settings-title">Vaccine Template Settings</h2>
             <Button
               variant="ghost"
               size="icon"
@@ -90,38 +59,8 @@ export default function SettingsPanel({ isOpen, onClose, templates, onSave, glob
 
           <ScrollArea className="flex-1 p-6">
             <div className="space-y-6">
-              {/* Global Vaccine Lot Numbers */}
-              <div className="space-y-4">
-                <div>
-                  <h3 className="font-semibold text-base mb-1">Global Vaccine Lot Numbers</h3>
-                  <p className="text-xs text-muted-foreground">
-                    Set default lot numbers for each vaccine type
-                  </p>
-                </div>
-                
-                <div className="space-y-3">
-                  {DEFAULT_VACCINES.map((vaccineName) => {
-                    const lotEntry = editedGlobalLots.find(lot => lot.vaccineName === vaccineName);
-                    return (
-                      <div key={vaccineName} className="grid grid-cols-2 gap-3 items-center">
-                        <Label className="text-sm font-medium">{vaccineName}</Label>
-                        <Input
-                          placeholder="Lot Number"
-                          value={lotEntry?.lotNumber || ""}
-                          onChange={(e) => handleGlobalLotChange(vaccineName, e.target.value)}
-                          data-testid={`input-global-lot-${vaccineName.toLowerCase().replace(/\s+/g, '-')}`}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <Separator className="my-6" />
-
-              {/* Template-Specific Settings */}
               <div>
-                <Label htmlFor="milestone-select" className="text-sm font-medium">Milestone Templates</Label>
+                <Label htmlFor="milestone-select" className="text-sm font-medium">Select Milestone</Label>
                 <select
                   id="milestone-select"
                   value={selectedMilestone}
