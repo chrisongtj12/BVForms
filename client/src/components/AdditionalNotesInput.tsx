@@ -10,11 +10,11 @@ export default function AdditionalNotesInput({ value, onChange }: AdditionalNote
   return (
     <div className="space-y-2">
       <Label htmlFor="additional-notes" className="text-sm font-medium">
-        Additional Notes (Optional)
+        Additional Notes
       </Label>
       <Textarea
         id="additional-notes"
-        placeholder="Add any custom notes for this visit..."
+        placeholder="Follow up plan: "
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="min-h-24 resize-none"

@@ -16,7 +16,7 @@ export default function Home() {
   const [templates, setTemplates] = useState<MilestoneTemplate[]>([]);
   const [globalVaccineLots, setGlobalVaccineLots] = useState<GlobalVaccineLot[]>([]);
   const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>("");
-  const [additionalNotes, setAdditionalNotes] = useState("");
+  const [additionalNotes, setAdditionalNotes] = useState("\n\nFollow up plan: \n");
   const [cdsDone, setCdsDone] = useState<"yes" | "no" | "other">("no");
   const [cdsFreeText, setCdsFreeText] = useState("");
   const [optionalVaccineSelections, setOptionalVaccineSelections] = useState<Record<string, boolean>>({});
