@@ -308,21 +308,20 @@ export default function Home() {
 
         <div className="flex-1 overflow-y-auto p-6">
           <div className="max-w-4xl mx-auto space-y-6">
-            <div className="flex items-center justify-end mb-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleResetQuestions}
-                data-testid="button-reset-questions"
-                className="gap-2"
-              >
-                <RotateCcw className="w-4 h-4" />
-                Reset Questions
-              </Button>
-            </div>
-
             <div className="space-y-3">
-              <Label className="text-sm font-medium">CDS done during this visit?</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-sm font-medium">CDS done during this visit?</Label>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleResetQuestions}
+                  data-testid="button-reset-questions"
+                  className="gap-2"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Reset Questions
+                </Button>
+              </div>
               <RadioGroup value={cdsDone} onValueChange={(value) => setCdsDone(value as "yes" | "no" | "other")}>
                 <div className="flex flex-col space-y-3">
                   <div className="flex items-center space-x-6">
