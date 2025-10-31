@@ -252,12 +252,7 @@ export default function Home() {
     <div className="flex h-screen w-full overflow-hidden">
       <aside className="w-80 border-r bg-sidebar flex flex-col shadow-sm">
         <div className="p-6 border-b border-sidebar-border bg-white">
-          <img 
-            src="/speedoc-logo.jpg" 
-            alt="Speedoc" 
-            className="h-12 mb-2"
-            data-testid="image-speedoc-logo"
-          />
+          <h1 className="text-lg font-bold text-foreground">Speedoc</h1>
           <p className="text-sm text-muted-foreground mt-1 font-medium">
             Vaccination Assistant
           </p>
@@ -306,6 +301,14 @@ export default function Home() {
             <p className="text-sm text-muted-foreground mt-0.5">
               {selectedTemplate ? `${selectedTemplate.vaccines.filter(v => v.checked).length} vaccines selected` : ""}
             </p>
+          </div>
+          <div>
+            <img 
+              src="/speedoc-logo.jpg" 
+              alt="Speedoc" 
+              className="h-12"
+              data-testid="image-speedoc-logo"
+            />
           </div>
         </header>
 
