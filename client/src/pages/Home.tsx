@@ -1,0 +1,127 @@
+import { useState, useEffect } from "react";
+import { Settings } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import MilestoneButton from "@/components/MilestoneButton";
+import OutputDisplay from "@/components/OutputDisplay";
+import SettingsPanel from "@/components/SettingsPanel";
+import AdditionalNotesInput from "@/components/AdditionalNotesInput";
+import { defaultTemplates } from "@/lib/defaultTemplates";
+import { formatClinicalNotes } from "@/lib/formatOutput";
+import { MilestoneTemplate } from "@shared/schema";
+
+export default function Home() {
+  const [templates, setTemplates] = useState<MilestoneTemplate[]>([]);
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>("");
+  const [additionalNotes, setAdditionalNotes] = useState("");
+  const [generatedOutput, setGeneratedOutput] = useState("");
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    const savedTemplates = localStorage.getItem("vaccineTemplates");
+    if (savedTemplates) {
+      try {
+        const parsed = JSON.parse(savedTemplates);
+        setTemplates(parsed);
+        setSelectedMilestoneId(parsed[0]?.id || "");
+      } catch {
+        setTemplates(defaultTemplates);
+        setSelectedMilestoneId(defaultTemplates[0].id);
+      }
+    } else {
+      setTemplates(defaultTemplates);
+      setSelectedMilestoneId(defaultTemplates[0].id);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedMilestoneId && templates.length > 0) {
+      const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
+      if (selectedTemplate) {
+        const output = formatClinicalNotes(selectedTemplate, additionalNotes);
+        setGeneratedOutput(output);
+      }
+    }
+  }, [selectedMilestoneId, additionalNotes, templates]);
+
+  const handleSaveTemplates = (newTemplates: MilestoneTemplate[]) => {
+    setTemplates(newTemplates);
+    localStorage.setItem("vaccineTemplates", JSON.stringify(newTemplates));
+  };
+
+  const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
+
+  return (
+    <div className="flex h-screen w-full overflow-hidden">
+      <aside className="w-80 border-r bg-sidebar flex flex-col">
+        <div className="p-6 border-b border-sidebar-border">
+          <h1 className="text-xl font-semibold text-sidebar-foreground" data-testid="text-app-title">
+            Speedoc Vaccination Assistant
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Quick clinical note generation
+          </p>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4">
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground px-3 mb-2">
+              SELECT MILESTONE
+            </p>
+            {templates.map((template) => (
+              <MilestoneButton
+                key={template.id}
+                name={template.name}
+                vaccineCount={template.vaccines.length}
+                isActive={selectedMilestoneId === template.id}
+                onClick={() => setSelectedMilestoneId(template.id)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="p-4 border-t border-sidebar-border">
+          <Button
+            variant="outline"
+            className="w-full justify-start"
+            onClick={() => setIsSettingsOpen(true)}
+            data-testid="button-open-settings"
+          >
+            <Settings className="w-4 h-4 mr-2" />
+            Vaccine Settings
+          </Button>
+        </div>
+      </aside>
+
+      <main className="flex-1 flex flex-col overflow-hidden">
+        <header className="border-b p-4 flex items-center justify-between">
+          <div>
+            <h2 className="font-semibold text-foreground" data-testid="text-selected-milestone">
+              {selectedTemplate?.name || "No milestone selected"}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {selectedTemplate ? `${selectedTemplate.vaccines.length} vaccines configured` : ""}
+            </p>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="max-w-4xl mx-auto space-y-6">
+            <AdditionalNotesInput 
+              value={additionalNotes}
+              onChange={setAdditionalNotes}
+            />
+            
+            <OutputDisplay content={generatedOutput} />
+          </div>
+        </div>
+      </main>
+
+      <SettingsPanel
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        templates={templates}
+        onSave={handleSaveTemplates}
+      />
+    </div>
+  );
+}
