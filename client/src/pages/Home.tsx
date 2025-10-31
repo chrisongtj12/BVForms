@@ -144,7 +144,7 @@ export default function Home() {
     
     // Prefill follow-up plan based on milestone
     const followUpPlans: Record<string, string> = {
-      '2month': '\n\nFollow up plan:\nNext visit 4m Doctor BV for 5in1, PCV13 and Rotarix D2\n',
+      '2month': '\n\nFollow up plan:\nNext visit 4m Doctor BV for 5in1, PCV13\n',
       '4month': '\n\nFollow up plan:\nNext visit 6m nurse BV for 6in1 and PCV13\n',
       '6month': '\n\nFollow up plan:\nNext visit 12m doctor BV for MMR + V + PCV13\n',
       '12month': '\n\nFollow up plan:\nNext visit 15m nurse visit for MMR + V and flu\n',
