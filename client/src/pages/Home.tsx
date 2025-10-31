@@ -17,6 +17,7 @@ export default function Home() {
   const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>("");
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [cdsDone, setCdsDone] = useState<"yes" | "no">("no");
+  const [optionalVaccineSelections, setOptionalVaccineSelections] = useState<Record<string, boolean>>({});
   const [generatedOutput, setGeneratedOutput] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -94,11 +95,16 @@ export default function Home() {
     if (selectedMilestoneId && templates.length > 0) {
       const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
       if (selectedTemplate) {
-        const output = formatClinicalNotes(selectedTemplate, additionalNotes, globalVaccineLots, cdsDone);
+        const output = formatClinicalNotes(selectedTemplate, additionalNotes, globalVaccineLots, cdsDone, optionalVaccineSelections);
         setGeneratedOutput(output);
       }
     }
-  }, [selectedMilestoneId, additionalNotes, cdsDone, templates, globalVaccineLots]);
+  }, [selectedMilestoneId, additionalNotes, cdsDone, optionalVaccineSelections, templates, globalVaccineLots]);
+
+  // Reset optional vaccine selections when milestone changes
+  useEffect(() => {
+    setOptionalVaccineSelections({});
+  }, [selectedMilestoneId]);
 
   const handleSaveTemplates = async (updatedTemplates: MilestoneTemplate[], updatedGlobalLots: GlobalVaccineLot[]) => {
     console.log('Saving templates:', updatedTemplates);
@@ -211,6 +217,41 @@ export default function Home() {
                 </div>
               </RadioGroup>
             </div>
+
+            {selectedTemplate && selectedTemplate.vaccines.some(v => !v.checked) && (
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Optional vaccines done?</Label>
+                <div className="space-y-3">
+                  {selectedTemplate.vaccines
+                    .filter(v => !v.checked)
+                    .map((vaccine, index) => (
+                      <div key={`${vaccine.name}-${index}`} className="space-y-2">
+                        <Label className="text-sm font-medium text-muted-foreground">{vaccine.name}</Label>
+                        <RadioGroup 
+                          value={optionalVaccineSelections[vaccine.name] === true ? "yes" : "no"} 
+                          onValueChange={(value) => {
+                            setOptionalVaccineSelections(prev => ({
+                              ...prev,
+                              [vaccine.name]: value === "yes"
+                            }));
+                          }}
+                        >
+                          <div className="flex items-center space-x-6">
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="yes" id={`${vaccine.name}-yes`} />
+                              <Label htmlFor={`${vaccine.name}-yes`} className="font-normal cursor-pointer">Yes</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="no" id={`${vaccine.name}-no`} />
+                              <Label htmlFor={`${vaccine.name}-no`} className="font-normal cursor-pointer">No</Label>
+                            </div>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
 
             <AdditionalNotesInput 
               value={additionalNotes}

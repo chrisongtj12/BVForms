@@ -6,13 +6,21 @@ export function formatClinicalNotes(
   template: MilestoneTemplate,
   additionalNotes: string,
   globalVaccineLots: GlobalVaccineLot[],
-  cdsDone: "yes" | "no" = "no"
+  cdsDone: "yes" | "no" = "no",
+  optionalVaccineSelections: Record<string, boolean> = {}
 ): string {
   const today = new Date().toLocaleDateString('en-GB');
 
-  // Filter checked vaccines and exclude Child Developmental Screening from vaccine table
+  // Filter checked vaccines and include selected optional vaccines, exclude Child Developmental Screening from vaccine table
   let checkedVaccines = template.vaccines.filter(
-    v => v.checked && !v.name.toLowerCase().includes('child developmental screening')
+    v => {
+      // Exclude Child Developmental Screening from vaccine table
+      if (v.name.toLowerCase().includes('child developmental screening')) {
+        return false;
+      }
+      // Include if checked by default, or if it's an optional vaccine that was selected
+      return v.checked || optionalVaccineSelections[v.name] === true;
+    }
   );
 
   // Handle pneumococcal vaccine exclusivity
