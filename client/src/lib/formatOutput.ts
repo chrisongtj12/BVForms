@@ -61,29 +61,30 @@ export function formatClinicalNotes(
   // Add table start marker for UI to detect
   output += `[TABLE_START]\n`;
 
-  // Find the maximum width for each column to ensure proper alignment with spaces
-  const maxVaccineNameWidth = Math.max(
-    'Vaccine Name'.length,
-    ...checkedVaccines.map(v => v.name.length)
-  );
-  const maxDosageWidth = Math.max(
-    'Dosage Sequence'.length,
-    ...checkedVaccines.map(v => v.dosageSequence.length)
-  );
+  // Format table with fixed-width columns for better alignment in plain text
+  const headers = ['Vaccine Name', 'Dosage Sequence', 'Lot Number'];
+  const rows = checkedVaccines.map(v => [
+    v.name,
+    v.dosageSequence,
+    v.lotNumber
+  ]);
 
-  // Create table header with space padding for clipboard (increased spacing)
-  const vaccineHeader = 'Vaccine Name'.padEnd(maxVaccineNameWidth + 8, ' ');
-  const dosageHeader = 'Dosage Sequence'.padEnd(maxDosageWidth + 8, ' ');
-  const lotHeader = 'Lot Number';
-  output += `${vaccineHeader}${dosageHeader}${lotHeader}\n`;
+  // Use fixed column widths for consistent alignment
+  const colWidths = [30, 20, 15]; // Fixed widths for each column
 
-  // Add each checked vaccine as a table row with space padding (increased spacing)
-  checkedVaccines.forEach(vaccine => {
-    const vaccineName = vaccine.name.padEnd(maxVaccineNameWidth + 8, ' ');
-    const dosageSeq = vaccine.dosageSequence.padEnd(maxDosageWidth + 8, ' ');
-    const lotNum = vaccine.lotNumber;
-    output += `${vaccineName}${dosageSeq}${lotNum}\n`;
-  });
+  // Format header
+  const headerLine = headers
+    .map((h, i) => h.padEnd(colWidths[i]))
+    .join('');
+
+  // Format data rows
+  const dataLines = rows
+    .map(row => row.map((cell, i) => cell.padEnd(colWidths[i])).join(''))
+    .join('\n');
+
+  const tableContent = `${headerLine}\n${dataLines}`;
+
+  output += `${tableContent}\n`;
 
   // Add table end marker
   output += `[TABLE_END]\n\n`;
@@ -98,7 +99,7 @@ export function formatClinicalNotes(
 
   // Add payment mode if optional vaccines were selected (excluding Influenza)
   const hasOptionalVaccines = Object.entries(optionalVaccineSelections).some(
-    ([vaccineName, isSelected]) => 
+    ([vaccineName, isSelected]) =>
       isSelected === true && !vaccineName.toLowerCase().includes('influenza')
   );
   if (hasOptionalVaccines) {
