@@ -56,12 +56,59 @@ export default function OutputDisplay({ content }: OutputDisplayProps) {
       </div>
       
       <Card className="p-4">
-        <div 
-          className="font-mono text-sm whitespace-pre-wrap min-h-96 text-foreground leading-relaxed"
-          data-testid="text-output-content"
-        >
-          {content || "Select a milestone to generate clinical notes..."}
-        </div>
+        {content ? (
+          <div className="space-y-4 min-h-96">
+            {content.split('\n\n').map((section, idx) => {
+              // Check if this section is the vaccine table
+              if (section.includes('Vaccine Name\tDosage Sequence\tLot Number')) {
+                const lines = section.split('\n');
+                const headers = lines[0].split('\t');
+                const rows = lines.slice(1).filter(line => line.trim());
+                
+                return (
+                  <div key={idx}>
+                    <table className="w-full border-collapse">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          {headers.map((header, i) => (
+                            <th key={i} className="border border-border p-3 text-left font-semibold text-sm">
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((row, i) => {
+                          const cells = row.split('\t');
+                          return (
+                            <tr key={i} className="border-b border-border">
+                              {cells.map((cell, j) => (
+                                <td key={j} className="border border-border p-3 text-sm">
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              }
+              
+              // Regular text sections
+              return (
+                <div key={idx} className="text-sm whitespace-pre-wrap leading-relaxed">
+                  {section}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="font-mono text-sm min-h-96 text-muted-foreground">
+            Select a milestone to generate clinical notes...
+          </div>
+        )}
       </Card>
     </div>
   );

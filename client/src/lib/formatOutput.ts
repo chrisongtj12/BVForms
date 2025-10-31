@@ -1,34 +1,42 @@
+
 import { MilestoneTemplate } from "@shared/schema";
 
-export function formatClinicalNotes(
-  template: MilestoneTemplate,
-  additionalNotes: string,
-  cdsCompleted: boolean = true
-): string {
+export function formatClinicalNotes(template: MilestoneTemplate, additionalNotes: string): string {
   const today = new Date().toLocaleDateString('en-GB');
+  
+  // Filter out Child Developmental Screening from vaccine table
+  const vaccinesForTable = template.vaccines.filter(
+    v => !v.name.toLowerCase().includes('child developmental screening')
+  );
+  
+  // Check if CDS was included
+  const hasCDS = template.vaccines.some(
+    v => v.name.toLowerCase().includes('child developmental screening')
+  );
   
   let output = `Date of Visit: ${today}\n\n`;
   
-  output += `Additional Notes:\n`;
   if (additionalNotes.trim()) {
-    output += `${additionalNotes.trim()}\n\n`;
-  } else {
-    output += `Baby presented for ${template.name.toLowerCase()} routine vaccination. Parent consented to all scheduled vaccines. Vaccines administered without complications.\n\n`;
+    output += `Additional Notes:\n${additionalNotes.trim()}\n\n`;
   }
   
-  output += `Vaccine Administration Documentation:\n\n`;
+  output += `Vaccine Administration Documentation\n\n`;
   
-  template.vaccines.forEach((vaccine, index) => {
-    output += `Vaccine Name: ${vaccine.name}\n`;
-    output += `Dosage Sequence: ${vaccine.dosageSequence}\n`;
-    output += `Lot Number: ${vaccine.lotNumber}\n`;
-    if (index < template.vaccines.length - 1) {
-      output += `\n`;
-    }
+  // Create table header
+  output += `Vaccine Name\tDosage Sequence\tLot Number\n`;
+  
+  // Add each vaccine as a table row
+  vaccinesForTable.forEach(vaccine => {
+    output += `${vaccine.name}\t${vaccine.dosageSequence}\t${vaccine.lotNumber}\n`;
   });
   
-  output += `\nCDS Done by you during this visit?: ${cdsCompleted ? 'Yes' : 'No'}\n`;
-  output += `Post-vaccination observation completed. No adverse reactions noted.`;
+  output += `\n`;
+  
+  if (hasCDS) {
+    output += `CDS Done by you during this visit?: Yes\n`;
+  } else {
+    output += `CDS Done by you during this visit?: No\n`;
+  }
   
   return output;
 }
