@@ -252,10 +252,12 @@ export default function Home() {
     <div className="flex h-screen w-full overflow-hidden">
       <aside className="w-80 border-r bg-sidebar flex flex-col shadow-sm">
         <div className="p-6 border-b border-sidebar-border bg-white">
-          <h1 className="text-lg font-bold text-foreground">Speedoc</h1>
-          <p className="text-sm text-muted-foreground mt-1 font-medium">
-            Vaccination Assistant
-          </p>
+          <img 
+            src="/speedoc-logo.jpg" 
+            alt="Speedoc" 
+            className="h-12"
+            data-testid="image-speedoc-logo"
+          />
         </div>
 
         <div className="flex-1 overflow-y-auto p-5">
@@ -293,23 +295,13 @@ export default function Home() {
       </aside>
 
       <main className="flex-1 flex flex-col overflow-hidden bg-slate-50">
-        <header className="border-b bg-white p-6 shadow-sm flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-foreground tracking-tight" data-testid="text-selected-milestone">
-              {selectedTemplate?.name || "No milestone selected"}
-            </h2>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              {selectedTemplate ? `${selectedTemplate.vaccines.filter(v => v.checked).length} vaccines selected` : ""}
-            </p>
-          </div>
-          <div>
-            <img 
-              src="/speedoc-logo.jpg" 
-              alt="Speedoc" 
-              className="h-12"
-              data-testid="image-speedoc-logo"
-            />
-          </div>
+        <header className="border-b bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-bold text-foreground tracking-tight" data-testid="text-selected-milestone">
+            {selectedTemplate?.name || "No milestone selected"}
+          </h2>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {selectedTemplate ? `${selectedTemplate.vaccines.filter(v => v.checked).length} vaccines selected` : ""}
+          </p>
         </header>
 
         <div className="flex-1 overflow-y-auto p-8">
