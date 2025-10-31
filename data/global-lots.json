@@ -26,5 +26,9 @@
   {
     "vaccineName": "Influenza",
     "lotNumber": "5DE67D1"
+  },
+  {
+    "vaccineName": "PCV20",
+    "lotNumber": "LN0141"
   }
 ]
