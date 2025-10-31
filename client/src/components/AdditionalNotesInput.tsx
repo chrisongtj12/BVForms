@@ -44,7 +44,7 @@ export default function AdditionalNotesInput({ value, onChange }: AdditionalNote
         placeholder="Follow up plan: "
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-24 resize-y"
+        className="min-h-36 resize-y"
         data-testid="input-additional-notes"
       />
     </div>
