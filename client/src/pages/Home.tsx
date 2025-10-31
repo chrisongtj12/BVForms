@@ -156,6 +156,23 @@ export default function Home() {
     setAdditionalNotes(followUpPlan);
   }, [selectedMilestoneId]);
 
+  // Update Additional Notes when PCV vaccine selection changes
+  useEffect(() => {
+    const isPCV15Selected = optionalVaccineSelections['PCV15'] === true;
+    const isPCV20Selected = optionalVaccineSelections['PCV20'] === true;
+    
+    if (isPCV15Selected || isPCV20Selected) {
+      setAdditionalNotes(prevNotes => {
+        if (isPCV15Selected) {
+          return prevNotes.replace(/PCV13/g, 'PCV15');
+        } else if (isPCV20Selected) {
+          return prevNotes.replace(/PCV13/g, 'PCV20');
+        }
+        return prevNotes;
+      });
+    }
+  }, [optionalVaccineSelections]);
+
   const handleSaveTemplates = async (updatedTemplates: MilestoneTemplate[], updatedGlobalLots: GlobalVaccineLot[]) => {
     console.log('Saving templates:', updatedTemplates);
     console.log('Saving global lots:', updatedGlobalLots);
