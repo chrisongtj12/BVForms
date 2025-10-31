@@ -58,12 +58,28 @@ export function formatClinicalNotes(
 
   output += `Vaccine Administration Documentation\n\n`;
 
-  // Create table header
-  output += `Vaccine Name\tDosage Sequence\tLot Number\n`;
+  // Find the maximum width for each column
+  const maxVaccineNameWidth = Math.max(
+    'Vaccine Name'.length,
+    ...checkedVaccines.map(v => v.name.length)
+  );
+  const maxDosageWidth = Math.max(
+    'Dosage Sequence'.length,
+    ...checkedVaccines.map(v => v.dosageSequence.length)
+  );
 
-  // Add each checked vaccine as a table row
+  // Create table header with proper spacing
+  const vaccineHeader = 'Vaccine Name'.padEnd(maxVaccineNameWidth + 2);
+  const dosageHeader = 'Dosage Sequence'.padEnd(maxDosageWidth + 2);
+  const lotHeader = 'Lot Number';
+  output += `${vaccineHeader}${dosageHeader}${lotHeader}\n`;
+
+  // Add each checked vaccine as a table row with aligned columns
   checkedVaccines.forEach(vaccine => {
-    output += `${vaccine.name}\t${vaccine.dosageSequence}\t${vaccine.lotNumber}\n`;
+    const vaccineName = vaccine.name.padEnd(maxVaccineNameWidth + 2);
+    const dosageSeq = vaccine.dosageSequence.padEnd(maxDosageWidth + 2);
+    const lotNum = vaccine.lotNumber;
+    output += `${vaccineName}${dosageSeq}${lotNum}\n`;
   });
 
   output += `\n`;
