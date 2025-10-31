@@ -1,5 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 
 interface AdditionalNotesInputProps {
   value: string;
@@ -7,17 +9,35 @@ interface AdditionalNotesInputProps {
 }
 
 export default function AdditionalNotesInput({ value, onChange }: AdditionalNotesInputProps) {
+  const handlePrefillSideEffects = () => {
+    const sideEffectsText = "\nExplained side effects of all vaccinations.\nTolerated vaccination well";
+    const updatedValue = value + sideEffectsText;
+    onChange(updatedValue);
+  };
+
   return (
     <div className="space-y-2">
-      <Label htmlFor="additional-notes" className="text-sm font-medium">
-        Additional Notes
-      </Label>
+      <div className="flex items-center justify-between">
+        <Label htmlFor="additional-notes" className="text-sm font-medium">
+          Additional Notes
+        </Label>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handlePrefillSideEffects}
+          className="gap-1.5"
+          type="button"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Add Side Effects Note
+        </Button>
+      </div>
       <Textarea
         id="additional-notes"
         placeholder="Follow up plan: "
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-24 resize-none"
+        className="min-h-24 resize-y"
         data-testid="input-additional-notes"
       />
     </div>
