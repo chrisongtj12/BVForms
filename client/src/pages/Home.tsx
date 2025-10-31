@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Settings } from "lucide-react";
+import { Settings, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -137,6 +137,12 @@ export default function Home() {
     }
   };
 
+  const handleResetQuestions = () => {
+    setCdsDone("no");
+    setOptionalVaccineSelections({});
+    setAdditionalNotes("");
+  };
+
   const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
 
   console.log('Current templates:', templates);
@@ -202,6 +208,19 @@ export default function Home() {
 
         <div className="flex-1 overflow-y-auto p-6">
           <div className="max-w-4xl mx-auto space-y-6">
+            <div className="flex items-center justify-end mb-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleResetQuestions}
+                data-testid="button-reset-questions"
+                className="gap-2"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset Questions
+              </Button>
+            </div>
+            
             <div className="space-y-3">
               <Label className="text-sm font-medium">CDS done during this visit?</Label>
               <RadioGroup value={cdsDone} onValueChange={(value) => setCdsDone(value as "yes" | "no")}>
