@@ -28,37 +28,47 @@ export default function Home() {
       try {
         const parsedTemplates = JSON.parse(savedTemplates);
         
-        // Migration: Ensure all vaccines have the 'checked' property
-        let needsMigration = false;
-        const migratedTemplates = parsedTemplates.map((template: any) => {
-          const migratedVaccines = template.vaccines.map((vaccine: any) => {
-            if (vaccine.checked === undefined) {
-              needsMigration = true;
-              return { ...vaccine, checked: true };
-            }
-            return vaccine;
+        // If parsed templates is empty or invalid, use defaults
+        if (!Array.isArray(parsedTemplates) || parsedTemplates.length === 0) {
+          console.log('Empty or invalid templates, using defaults');
+          setTemplates(defaultTemplates);
+          setSelectedMilestoneId(defaultTemplates[0].id);
+          localStorage.setItem("vaccineTemplates", JSON.stringify(defaultTemplates));
+        } else {
+          // Migration: Ensure all vaccines have the 'checked' property
+          let needsMigration = false;
+          const migratedTemplates = parsedTemplates.map((template: any) => {
+            const migratedVaccines = template.vaccines.map((vaccine: any) => {
+              if (vaccine.checked === undefined) {
+                needsMigration = true;
+                return { ...vaccine, checked: true };
+              }
+              return vaccine;
+            });
+            return { ...template, vaccines: migratedVaccines };
           });
-          return { ...template, vaccines: migratedVaccines };
-        });
-        
-        // Persist migrated data back to localStorage to avoid repeated migration
-        if (needsMigration) {
-          console.log('Migrated templates with checked properties');
-          localStorage.setItem("vaccineTemplates", JSON.stringify(migratedTemplates));
+          
+          // Persist migrated data back to localStorage to avoid repeated migration
+          if (needsMigration) {
+            console.log('Migrated templates with checked properties');
+            localStorage.setItem("vaccineTemplates", JSON.stringify(migratedTemplates));
+          }
+          
+          console.log('Loaded templates:', migratedTemplates);
+          setTemplates(migratedTemplates);
+          setSelectedMilestoneId(migratedTemplates[0]?.id || "");
         }
-        
-        console.log('Loaded templates:', migratedTemplates);
-        setTemplates(migratedTemplates);
-        setSelectedMilestoneId(migratedTemplates[0]?.id || "");
       } catch (error) {
         console.error('Error loading templates from localStorage:', error);
         setTemplates(defaultTemplates);
         setSelectedMilestoneId(defaultTemplates[0].id);
+        localStorage.setItem("vaccineTemplates", JSON.stringify(defaultTemplates));
       }
     } else {
       console.log('No saved templates, using defaults');
       setTemplates(defaultTemplates);
       setSelectedMilestoneId(defaultTemplates[0].id);
+      localStorage.setItem("vaccineTemplates", JSON.stringify(defaultTemplates));
     }
 
     if (savedGlobalLots) {
