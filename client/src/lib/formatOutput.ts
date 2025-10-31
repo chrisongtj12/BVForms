@@ -69,13 +69,13 @@ export function formatClinicalNotes(
     v.lotNumber
   ]);
 
-  // Use multiple spaces to separate columns instead of padding
-  const columnSeparator = '                    '; // 20 spaces between columns
+  // Use tab character for better alignment in text fields
+  const columnSeparator = '\t\t'; // Double tab for spacing
 
-  // Format header with space separation
+  // Format header with tab separation
   const headerLine = headers.join(columnSeparator);
 
-  // Format data rows with space separation
+  // Format data rows with tab separation
   const dataLines = rows
     .map(row => row.join(columnSeparator))
     .join('\n');
