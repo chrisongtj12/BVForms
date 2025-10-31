@@ -27,7 +27,7 @@ export function formatClinicalNotes(
   );
 
   // Handle pneumococcal vaccine exclusivity
-  const checkedPneumococcal = checkedVaccines.filter(v => 
+  const checkedPneumococcal = checkedVaccines.filter(v =>
     PNEUMOCOCCAL_VACCINES.includes(v.name)
   );
 
@@ -58,12 +58,28 @@ export function formatClinicalNotes(
 
   output += `Vaccine Administration Documentation\n\n`;
 
-  // Create table header
-  output += `Vaccine Name\tDosage Sequence\tLot Number\n`;
+  // Find the maximum width for each column to ensure proper alignment with spaces
+  const maxVaccineNameWidth = Math.max(
+    'Vaccine Name'.length,
+    ...checkedVaccines.map(v => v.name.length)
+  );
+  const maxDosageWidth = Math.max(
+    'Dosage Sequence'.length,
+    ...checkedVaccines.map(v => v.dosageSequence.length)
+  );
 
-  // Add each checked vaccine as a table row
+  // Create table header with space padding for clipboard
+  const vaccineHeader = 'Vaccine Name'.padEnd(maxVaccineNameWidth + 4, ' ');
+  const dosageHeader = 'Dosage Sequence'.padEnd(maxDosageWidth + 4, ' ');
+  const lotHeader = 'Lot Number';
+  output += `${vaccineHeader}${dosageHeader}${lotHeader}\n`;
+
+  // Add each checked vaccine as a table row with space padding
   checkedVaccines.forEach(vaccine => {
-    output += `${vaccine.name}\t${vaccine.dosageSequence}\t${vaccine.lotNumber}\n`;
+    const vaccineName = vaccine.name.padEnd(maxVaccineNameWidth + 4, ' ');
+    const dosageSeq = vaccine.dosageSequence.padEnd(maxDosageWidth + 4, ' ');
+    const lotNum = vaccine.lotNumber;
+    output += `${vaccineName}${dosageSeq}${lotNum}\n`;
   });
 
   output += `\n`;
