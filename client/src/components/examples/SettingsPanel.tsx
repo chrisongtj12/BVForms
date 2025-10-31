@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import SettingsPanel from '../SettingsPanel';
 import { Button } from "@/components/ui/button";
-import { MilestoneTemplate } from "@shared/schema";
+import { MilestoneTemplate, GlobalVaccineLot } from "@shared/schema";
 
 export default function SettingsPanelExample() {
   const [isOpen, setIsOpen] = useState(true);
@@ -11,11 +11,13 @@ export default function SettingsPanelExample() {
       id: "2month",
       name: "2 Month Visit",
       vaccines: [
-        { name: "DTaP", dosageSequence: "Dose 1", lotNumber: "DTP123456" },
-        { name: "IPV", dosageSequence: "Dose 1", lotNumber: "IPV789012" },
+        { name: "DTaP", dosageSequence: "Dose 1", lotNumber: "DTP123456", checked: true },
+        { name: "IPV", dosageSequence: "Dose 1", lotNumber: "IPV789012", checked: true },
       ],
     },
   ];
+
+  const sampleGlobalLots: GlobalVaccineLot[] = [];
 
   return (
     <div className="h-screen w-full">
@@ -24,8 +26,10 @@ export default function SettingsPanelExample() {
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         templates={sampleTemplates}
-        onSave={(templates) => {
+        globalVaccineLots={sampleGlobalLots}
+        onSave={(templates, globalLots) => {
           console.log('Saved templates:', templates);
+          console.log('Saved global lots:', globalLots);
           setIsOpen(false);
         }}
       />

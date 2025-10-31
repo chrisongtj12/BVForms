@@ -1,40 +1,28 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { X, Save } from "lucide-react";
 import { MilestoneTemplate, Vaccine, GlobalVaccineLot } from "@shared/schema";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface SettingsPanelProps {
   isOpen: boolean;
   onClose: () => void;
   templates: MilestoneTemplate[];
-  onSave: (templates: MilestoneTemplate[], globalLots: GlobalVaccineLot[]) => void;
   globalVaccineLots: GlobalVaccineLot[];
+  onSave: (templates: MilestoneTemplate[], globalLots: GlobalVaccineLot[]) => void;
 }
 
-const DEFAULT_VACCINES = [
-  "Hexaxim",
-  "Pentaxim",
-  "Prevenar 13",
-  "PCV15",
-  "PCV20",
-  "MMR",
-  "Varicella",
-  "Influenza",
-  "Havrix Jr"
-];
-
-export default function SettingsPanel({ isOpen, onClose, templates, onSave, globalVaccineLots }: SettingsPanelProps) {
+export default function SettingsPanel({ isOpen, onClose, templates, globalVaccineLots, onSave }: SettingsPanelProps) {
   const [editedTemplates, setEditedTemplates] = useState<MilestoneTemplate[]>(templates);
   const [editedGlobalLots, setEditedGlobalLots] = useState<GlobalVaccineLot[]>(globalVaccineLots);
   const [selectedMilestone, setSelectedMilestone] = useState<string>(templates[0]?.id || "");
 
-  const handleVaccineChange = (milestoneId: string, vaccineIndex: number, field: keyof Vaccine, value: string) => {
+  const handleVaccineChange = (milestoneId: string, vaccineIndex: number, field: keyof Vaccine, value: string | boolean) => {
     setEditedTemplates(prev => prev.map(template => {
       if (template.id === milestoneId) {
         const updatedVaccines = [...template.vaccines];
@@ -48,17 +36,15 @@ export default function SettingsPanel({ isOpen, onClose, templates, onSave, glob
     }));
   };
 
-  const handleGlobalLotChange = (vaccineName: string, lotNumber: string) => {
+  const handleGlobalLotChange = (vaccineName: string, newLotNumber: string) => {
     setEditedGlobalLots(prev => {
-      const existing = prev.find(lot => lot.vaccineName === vaccineName);
+      const existing = prev.find(gl => gl.vaccineName === vaccineName);
       if (existing) {
-        return prev.map(lot => 
-          lot.vaccineName === vaccineName 
-            ? { ...lot, lotNumber } 
-            : lot
+        return prev.map(gl => 
+          gl.vaccineName === vaccineName ? { ...gl, lotNumber: newLotNumber } : gl
         );
       } else {
-        return [...prev, { vaccineName, lotNumber }];
+        return [...prev, { vaccineName, lotNumber: newLotNumber }];
       }
     });
   };
@@ -72,12 +58,16 @@ export default function SettingsPanel({ isOpen, onClose, templates, onSave, glob
 
   const selectedTemplate = editedTemplates.find(t => t.id === selectedMilestone);
 
+  const allUniqueVaccineNames = Array.from(
+    new Set(editedTemplates.flatMap(t => t.vaccines.map(v => v.name)))
+  );
+
   return (
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm">
       <div className="fixed right-0 top-0 h-full w-full sm:w-[600px] bg-background border-l shadow-lg">
         <div className="flex flex-col h-full">
           <div className="flex items-center justify-between p-6 border-b">
-            <h2 className="text-lg font-semibold" data-testid="text-settings-title">Vaccine Settings</h2>
+            <h2 className="text-lg font-semibold" data-testid="text-settings-title">Vaccine Template Settings</h2>
             <Button
               variant="ghost"
               size="icon"
@@ -88,104 +78,125 @@ export default function SettingsPanel({ isOpen, onClose, templates, onSave, glob
             </Button>
           </div>
 
-          <ScrollArea className="flex-1 p-6">
-            <div className="space-y-6">
-              {/* Global Vaccine Lot Numbers */}
-              <div className="space-y-4">
-                <div>
-                  <h3 className="font-semibold text-base mb-1">Global Vaccine Lot Numbers</h3>
-                  <p className="text-xs text-muted-foreground">
-                    Set default lot numbers for each vaccine type
-                  </p>
+          <Tabs defaultValue="milestones" className="flex-1 flex flex-col">
+            <TabsList className="mx-6 mt-4">
+              <TabsTrigger value="milestones" className="flex-1">Milestones</TabsTrigger>
+              <TabsTrigger value="global-lots" className="flex-1">Global Lot Numbers</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="milestones" className="flex-1 mt-0">
+              <ScrollArea className="h-full p-6">
+                <div className="space-y-6">
+                  <div>
+                    <Label htmlFor="milestone-select" className="text-sm font-medium">Select Milestone</Label>
+                    <select
+                      id="milestone-select"
+                      value={selectedMilestone}
+                      onChange={(e) => setSelectedMilestone(e.target.value)}
+                      className="w-full mt-2 px-3 py-2 border rounded-md bg-background"
+                      data-testid="select-milestone-settings"
+                    >
+                      {editedTemplates.map(template => (
+                        <option key={template.id} value={template.id}>
+                          {template.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {selectedTemplate && (
+                    <div className="space-y-4">
+                      <h3 className="font-medium text-sm">Vaccines for {selectedTemplate.name}</h3>
+                      
+                      {selectedTemplate.vaccines.map((vaccine, index) => (
+                        <Card key={index} className="p-4 space-y-4">
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`vaccine-checked-${index}`}
+                              checked={vaccine.checked}
+                              onCheckedChange={(checked) => 
+                                handleVaccineChange(selectedTemplate.id, index, 'checked', checked as boolean)
+                              }
+                              data-testid={`checkbox-vaccine-${index}`}
+                            />
+                            <Label htmlFor={`vaccine-checked-${index}`} className="text-sm font-medium cursor-pointer">
+                              Include in visit
+                            </Label>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor={`vaccine-name-${index}`} className="text-sm font-medium">
+                              Vaccine Name
+                            </Label>
+                            <Input
+                              id={`vaccine-name-${index}`}
+                              value={vaccine.name}
+                              onChange={(e) => handleVaccineChange(selectedTemplate.id, index, 'name', e.target.value)}
+                              data-testid={`input-vaccine-name-${index}`}
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label htmlFor={`dosage-${index}`} className="text-sm font-medium">
+                                Dosage Sequence
+                              </Label>
+                              <Input
+                                id={`dosage-${index}`}
+                                value={vaccine.dosageSequence}
+                                onChange={(e) => handleVaccineChange(selectedTemplate.id, index, 'dosageSequence', e.target.value)}
+                                data-testid={`input-dosage-${index}`}
+                              />
+                            </div>
+
+                            <div className="space-y-2">
+                              <Label htmlFor={`lot-${index}`} className="text-sm font-medium">
+                                Default Lot Number
+                              </Label>
+                              <Input
+                                id={`lot-${index}`}
+                                value={vaccine.lotNumber}
+                                onChange={(e) => handleVaccineChange(selectedTemplate.id, index, 'lotNumber', e.target.value)}
+                                data-testid={`input-lot-${index}`}
+                              />
+                            </div>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                
-                <div className="space-y-3">
-                  {DEFAULT_VACCINES.map((vaccineName) => {
-                    const lotEntry = editedGlobalLots.find(lot => lot.vaccineName === vaccineName);
+              </ScrollArea>
+            </TabsContent>
+
+            <TabsContent value="global-lots" className="flex-1 mt-0">
+              <ScrollArea className="h-full p-6">
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Set lot numbers that will override the default lot numbers for specific vaccines across all milestones.
+                  </p>
+                  
+                  {allUniqueVaccineNames.map((vaccineName, index) => {
+                    const globalLot = editedGlobalLots.find(gl => gl.vaccineName === vaccineName);
                     return (
-                      <div key={vaccineName} className="grid grid-cols-2 gap-3 items-center">
-                        <Label className="text-sm font-medium">{vaccineName}</Label>
+                      <Card key={index} className="p-4 space-y-2">
+                        <Label htmlFor={`global-lot-${index}`} className="text-sm font-medium">
+                          {vaccineName}
+                        </Label>
                         <Input
-                          placeholder="Lot Number"
-                          value={lotEntry?.lotNumber || ""}
+                          id={`global-lot-${index}`}
+                          placeholder="Leave empty to use default"
+                          value={globalLot?.lotNumber || ""}
                           onChange={(e) => handleGlobalLotChange(vaccineName, e.target.value)}
-                          data-testid={`input-global-lot-${vaccineName.toLowerCase().replace(/\s+/g, '-')}`}
+                          data-testid={`input-global-lot-${index}`}
                         />
-                      </div>
+                      </Card>
                     );
                   })}
                 </div>
-              </div>
-
-              <Separator className="my-6" />
-
-              {/* Template-Specific Settings */}
-              <div>
-                <Label htmlFor="milestone-select" className="text-sm font-medium">Milestone Templates</Label>
-                <select
-                  id="milestone-select"
-                  value={selectedMilestone}
-                  onChange={(e) => setSelectedMilestone(e.target.value)}
-                  className="w-full mt-2 px-3 py-2 border rounded-md bg-background"
-                  data-testid="select-milestone-settings"
-                >
-                  {editedTemplates.map(template => (
-                    <option key={template.id} value={template.id}>
-                      {template.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {selectedTemplate && (
-                <div className="space-y-4">
-                  <h3 className="font-medium text-sm">Vaccines for {selectedTemplate.name}</h3>
-                  
-                  {selectedTemplate.vaccines.map((vaccine, index) => (
-                    <Card key={index} className="p-4 space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor={`vaccine-name-${index}`} className="text-sm font-medium">
-                          Vaccine Name
-                        </Label>
-                        <Input
-                          id={`vaccine-name-${index}`}
-                          value={vaccine.name}
-                          onChange={(e) => handleVaccineChange(selectedTemplate.id, index, 'name', e.target.value)}
-                          data-testid={`input-vaccine-name-${index}`}
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor={`dosage-${index}`} className="text-sm font-medium">
-                            Dosage Sequence
-                          </Label>
-                          <Input
-                            id={`dosage-${index}`}
-                            value={vaccine.dosageSequence}
-                            onChange={(e) => handleVaccineChange(selectedTemplate.id, index, 'dosageSequence', e.target.value)}
-                            data-testid={`input-dosage-${index}`}
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label htmlFor={`lot-${index}`} className="text-sm font-medium">
-                            Lot Number
-                          </Label>
-                          <Input
-                            id={`lot-${index}`}
-                            value={vaccine.lotNumber}
-                            onChange={(e) => handleVaccineChange(selectedTemplate.id, index, 'lotNumber', e.target.value)}
-                            data-testid={`input-lot-${index}`}
-                          />
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-          </ScrollArea>
+              </ScrollArea>
+            </TabsContent>
+          </Tabs>
 
           <div className="p-6 border-t flex gap-3">
             <Button
