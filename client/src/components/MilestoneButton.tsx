@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 
 interface MilestoneButtonProps {
@@ -7,7 +8,7 @@ interface MilestoneButtonProps {
   onClick: () => void;
 }
 
-export default function MilestoneButton({ name, vaccineCount, isActive, onClick }: MilestoneButtonProps) {
+export default function MilestoneButton({ name, isActive, onClick }: MilestoneButtonProps) {
   return (
     <Button
       variant={isActive ? "default" : "ghost"}
@@ -15,12 +16,7 @@ export default function MilestoneButton({ name, vaccineCount, isActive, onClick 
       onClick={onClick}
       data-testid={`button-milestone-${name.toLowerCase().replace(/\s+/g, '-')}`}
     >
-      <div className="flex flex-col items-start gap-0.5 w-full">
-        <span className="font-medium text-sm">{name}</span>
-        <span className="text-xs text-muted-foreground">
-          {vaccineCount} {vaccineCount === 1 ? 'vaccine' : 'vaccines'}
-        </span>
-      </div>
+      <span className="font-medium text-sm">{name}</span>
     </Button>
   );
 }

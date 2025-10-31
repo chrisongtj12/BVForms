@@ -252,9 +252,12 @@ export default function Home() {
     <div className="flex h-screen w-full overflow-hidden">
       <aside className="w-80 border-r bg-sidebar flex flex-col shadow-sm">
         <div className="p-6 border-b border-sidebar-border bg-white">
-          <h1 className="text-2xl font-bold text-sidebar-foreground tracking-tight" data-testid="text-app-title">
-            Speedoc
-          </h1>
+          <img 
+            src="/speedoc-logo.png" 
+            alt="Speedoc" 
+            className="h-8 mb-2"
+            data-testid="image-speedoc-logo"
+          />
           <p className="text-sm text-muted-foreground mt-1 font-medium">
             Vaccination Assistant
           </p>
