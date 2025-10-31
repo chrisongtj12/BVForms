@@ -69,15 +69,17 @@ export function formatClinicalNotes(
     v.lotNumber
   ]);
 
-  // Use tab character for better alignment in text fields
-  const columnSeparator = '\t\t'; // Double tab for spacing
+  // Use fixed-width padding for each column
+  const colWidths = [25, 20, 15]; // Fixed widths for each column
 
-  // Format header with tab separation
-  const headerLine = headers.join(columnSeparator);
+  // Format header with padding
+  const headerLine = headers
+    .map((h, i) => h.padEnd(colWidths[i]))
+    .join('');
 
-  // Format data rows with tab separation
+  // Format data rows with padding
   const dataLines = rows
-    .map(row => row.join(columnSeparator))
+    .map(row => row.map((cell, i) => cell.padEnd(colWidths[i])).join(''))
     .join('\n');
 
   const tableContent = `${headerLine}\n${dataLines}`;
