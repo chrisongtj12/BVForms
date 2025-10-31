@@ -114,9 +114,32 @@ export default function Home() {
     }
   }, [selectedMilestoneId, additionalNotes, cdsDone, cdsFreeText, optionalVaccineSelections, paymentMode, paymentOtherText, templates, globalVaccineLots]);
 
-  // Reset optional vaccine selections when milestone changes
+  // Reset optional vaccine selections and set prefill data when milestone changes
   useEffect(() => {
     setOptionalVaccineSelections({});
+    
+    // Prefill CDS based on milestone
+    const cdsYesMilestones = ['2month', '4month', '12month', '18month'];
+    const cdsNoMilestones = ['6month', '15month'];
+    
+    if (cdsYesMilestones.includes(selectedMilestoneId)) {
+      setCdsDone('yes');
+    } else if (cdsNoMilestones.includes(selectedMilestoneId)) {
+      setCdsDone('no');
+    }
+    
+    // Prefill follow-up plan based on milestone
+    const followUpPlans: Record<string, string> = {
+      '2month': '\n\nFollow up plan:\nNext visit 4m Doctor BV for 5in1, PCV13 and Rotarix D2\n',
+      '4month': '\n\nFollow up plan:\nNext visit 6m nurse BV for 6in1 and PCV13\n',
+      '6month': '\n\nFollow up plan:\nNext visit 12m doctor BV for MMR + V + PCV13\n',
+      '12month': '\n\nFollow up plan:\nNext visit 15m nurse visit for MMR + V and flu\n',
+      '15month': '\n\nFollow up plan:\nNext visit 18m doctor BV for 5in1 and flu\n',
+      '18month': '\n\nFollow up plan:\nDischarge\n',
+    };
+    
+    const followUpPlan = followUpPlans[selectedMilestoneId] || '\n\nFollow up plan: \n';
+    setAdditionalNotes(followUpPlan);
   }, [selectedMilestoneId]);
 
   const handleSaveTemplates = async (updatedTemplates: MilestoneTemplate[], updatedGlobalLots: GlobalVaccineLot[]) => {
