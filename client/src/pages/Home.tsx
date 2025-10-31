@@ -21,23 +21,30 @@ export default function Home() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
-    const savedTemplates = localStorage.getItem("vaccineTemplates");
-    const savedGlobalLots = localStorage.getItem("globalVaccineLots");
-
-    if (savedTemplates) {
+    // Load data from server
+    const loadData = async () => {
       try {
-        const parsedTemplates = JSON.parse(savedTemplates);
+        // Load templates
+        const templatesResponse = await fetch("/api/templates");
+        let loadedTemplates: MilestoneTemplate[] = [];
         
-        // If parsed templates is empty or invalid, use defaults
-        if (!Array.isArray(parsedTemplates) || parsedTemplates.length === 0) {
-          console.log('Empty or invalid templates, using defaults');
-          setTemplates(defaultTemplates);
-          setSelectedMilestoneId(defaultTemplates[0].id);
-          localStorage.setItem("vaccineTemplates", JSON.stringify(defaultTemplates));
+        if (templatesResponse.ok) {
+          loadedTemplates = await templatesResponse.json();
+        }
+
+        // If no templates on server, use defaults and save them
+        if (!loadedTemplates || loadedTemplates.length === 0) {
+          console.log('No templates on server, using defaults');
+          loadedTemplates = defaultTemplates;
+          await fetch("/api/templates", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(defaultTemplates),
+          });
         } else {
           // Migration: Ensure all vaccines have the 'checked' property
           let needsMigration = false;
-          const migratedTemplates = parsedTemplates.map((template: any) => {
+          const migratedTemplates = loadedTemplates.map((template: any) => {
             const migratedVaccines = template.vaccines.map((vaccine: any) => {
               if (vaccine.checked === undefined) {
                 needsMigration = true;
@@ -48,40 +55,39 @@ export default function Home() {
             return { ...template, vaccines: migratedVaccines };
           });
           
-          // Persist migrated data back to localStorage to avoid repeated migration
           if (needsMigration) {
             console.log('Migrated templates with checked properties');
-            localStorage.setItem("vaccineTemplates", JSON.stringify(migratedTemplates));
+            loadedTemplates = migratedTemplates;
+            await fetch("/api/templates", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(migratedTemplates),
+            });
           }
-          
-          console.log('Loaded templates:', migratedTemplates);
-          setTemplates(migratedTemplates);
-          setSelectedMilestoneId(migratedTemplates[0]?.id || "");
+        }
+
+        console.log('Loaded templates:', loadedTemplates);
+        setTemplates(loadedTemplates);
+        setSelectedMilestoneId(loadedTemplates[0]?.id || "");
+
+        // Load global lots
+        const lotsResponse = await fetch("/api/global-lots");
+        if (lotsResponse.ok) {
+          const loadedLots = await lotsResponse.json();
+          setGlobalVaccineLots(loadedLots);
+        } else {
+          setGlobalVaccineLots([]);
         }
       } catch (error) {
-        console.error('Error loading templates from localStorage:', error);
+        console.error('Error loading data from server:', error);
+        // Fallback to defaults
         setTemplates(defaultTemplates);
         setSelectedMilestoneId(defaultTemplates[0].id);
-        localStorage.setItem("vaccineTemplates", JSON.stringify(defaultTemplates));
-      }
-    } else {
-      console.log('No saved templates, using defaults');
-      setTemplates(defaultTemplates);
-      setSelectedMilestoneId(defaultTemplates[0].id);
-      localStorage.setItem("vaccineTemplates", JSON.stringify(defaultTemplates));
-    }
-
-    if (savedGlobalLots) {
-      try {
-        const parsedGlobalLots = JSON.parse(savedGlobalLots);
-        setGlobalVaccineLots(parsedGlobalLots);
-      } catch (error) {
-        console.error('Error loading global lots from localStorage:', error);
         setGlobalVaccineLots([]);
       }
-    } else {
-      setGlobalVaccineLots([]);
-    }
+    };
+
+    loadData();
   }, []);
 
   useEffect(() => {
@@ -94,21 +100,34 @@ export default function Home() {
     }
   }, [selectedMilestoneId, additionalNotes, cdsDone, templates, globalVaccineLots]);
 
-  const handleSaveTemplates = (updatedTemplates: MilestoneTemplate[], updatedGlobalLots: GlobalVaccineLot[]) => {
+  const handleSaveTemplates = async (updatedTemplates: MilestoneTemplate[], updatedGlobalLots: GlobalVaccineLot[]) => {
     console.log('Saving templates:', updatedTemplates);
     console.log('Saving global lots:', updatedGlobalLots);
     
-    // Save to localStorage first
-    localStorage.setItem("vaccineTemplates", JSON.stringify(updatedTemplates));
-    localStorage.setItem("globalVaccineLots", JSON.stringify(updatedGlobalLots));
-    
-    // Then update state
-    setTemplates(updatedTemplates);
-    setGlobalVaccineLots(updatedGlobalLots);
-    
-    // Ensure selected milestone is still valid
-    if (updatedTemplates.length > 0 && !updatedTemplates.find(t => t.id === selectedMilestoneId)) {
-      setSelectedMilestoneId(updatedTemplates[0].id);
+    try {
+      // Save to server
+      await fetch("/api/templates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedTemplates),
+      });
+
+      await fetch("/api/global-lots", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedGlobalLots),
+      });
+      
+      // Update state after successful save
+      setTemplates(updatedTemplates);
+      setGlobalVaccineLots(updatedGlobalLots);
+      
+      // Ensure selected milestone is still valid
+      if (updatedTemplates.length > 0 && !updatedTemplates.find(t => t.id === selectedMilestoneId)) {
+        setSelectedMilestoneId(updatedTemplates[0].id);
+      }
+    } catch (error) {
+      console.error('Error saving data to server:', error);
     }
   };
 
