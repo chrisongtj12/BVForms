@@ -2,5 +2,29 @@
   {
     "vaccineName": "Hexaxim",
     "lotNumber": "X3J474V"
+  },
+  {
+    "vaccineName": "Pentaxim",
+    "lotNumber": "Y0C681V"
+  },
+  {
+    "vaccineName": "Prevenar 13",
+    "lotNumber": "MH9555"
+  },
+  {
+    "vaccineName": "Rotarix",
+    "lotNumber": "AROLE196AB"
+  },
+  {
+    "vaccineName": "MMR",
+    "lotNumber": "Z006553"
+  },
+  {
+    "vaccineName": "Varicella",
+    "lotNumber": "Y010272"
+  },
+  {
+    "vaccineName": "Influenza",
+    "lotNumber": "5DE67D1"
   }
 ]
