@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,9 +29,23 @@ const DEFAULT_VACCINES = [
 ];
 
 export default function SettingsPanel({ isOpen, onClose, templates, onSave, globalVaccineLots }: SettingsPanelProps) {
-  const [editedTemplates, setEditedTemplates] = useState<MilestoneTemplate[]>(templates);
-  const [editedGlobalLots, setEditedGlobalLots] = useState<GlobalVaccineLot[]>(globalVaccineLots);
   const [selectedMilestone, setSelectedMilestone] = useState<string>(templates[0]?.id || "");
+  const [editedTemplates, setEditedTemplates] = useState<MilestoneTemplate[]>([]);
+  const [editedGlobalLots, setEditedGlobalLots] = useState<GlobalVaccineLot[]>([]);
+
+  // Update edited state when props change
+  useEffect(() => {
+    if (templates.length > 0) {
+      setEditedTemplates(templates);
+    }
+    if (!selectedMilestone && templates[0]?.id) {
+      setSelectedMilestone(templates[0].id);
+    }
+  }, [templates]);
+
+  useEffect(() => {
+    setEditedGlobalLots(globalVaccineLots);
+  }, [globalVaccineLots]);
 
   const handleVaccineChange = (milestoneId: string, vaccineIndex: number, field: keyof Vaccine, value: string) => {
     setEditedTemplates(prev => prev.map(template => {
@@ -98,7 +111,7 @@ export default function SettingsPanel({ isOpen, onClose, templates, onSave, glob
                     Set default lot numbers for each vaccine type
                   </p>
                 </div>
-                
+
                 <div className="space-y-3">
                   {DEFAULT_VACCINES.map((vaccineName) => {
                     const lotEntry = editedGlobalLots.find(lot => lot.vaccineName === vaccineName);
@@ -140,7 +153,7 @@ export default function SettingsPanel({ isOpen, onClose, templates, onSave, glob
               {selectedTemplate && (
                 <div className="space-y-4">
                   <h3 className="font-medium text-sm">Vaccines for {selectedTemplate.name}</h3>
-                  
+
                   {selectedTemplate.vaccines.map((vaccine, index) => (
                     <Card key={index} className="p-4 space-y-4">
                       <div className="space-y-2">
