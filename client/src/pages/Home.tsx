@@ -255,7 +255,7 @@ export default function Home() {
           <img 
             src="/speedoc-logo.jpg" 
             alt="Speedoc" 
-            className="h-8 mb-2"
+            className="h-24 mb-2"
             data-testid="image-speedoc-logo"
           />
           <p className="text-sm text-muted-foreground mt-1 font-medium">
