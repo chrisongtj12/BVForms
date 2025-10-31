@@ -11,6 +11,12 @@ interface AdditionalNotesInputProps {
 export default function AdditionalNotesInput({ value, onChange }: AdditionalNotesInputProps) {
   const handlePrefillSideEffects = () => {
     const sideEffectsText = "\nExplained side effects of all vaccinations.\nTolerated vaccination well";
+    
+    // Check if the side effects note already exists
+    if (value.includes("Explained side effects of all vaccinations")) {
+      return; // Don't add if already present
+    }
+    
     const updatedValue = value + sideEffectsText;
     onChange(updatedValue);
   };
