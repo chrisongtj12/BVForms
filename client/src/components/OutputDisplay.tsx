@@ -56,7 +56,7 @@ export default function OutputDisplay({ content }: OutputDisplayProps) {
           )}
         </Button>
       </div>
-      
+
       <Card className="p-4">
         {content ? (
           <div className="space-y-4 min-h-96">
@@ -68,19 +68,19 @@ export default function OutputDisplay({ content }: OutputDisplayProps) {
                 if (tableMatch) {
                   const tableContent = tableMatch[1];
                   const lines = tableContent.split('\n').filter(line => line.trim());
-                  
+
                   if (lines.length > 0) {
                     // Parse the header line (space-padded)
                     const headerLine = lines[0];
                     const headers = ['Vaccine Name', 'Dosage Sequence', 'Lot Number'];
-                    
+
                     // Parse data rows (space-padded)
                     const dataRows = lines.slice(1).map(line => {
                       // Split by finding the positions based on header widths
                       const parts = line.split(/\s{2,}/); // Split by 2+ spaces
                       return parts.filter(p => p.trim());
                     });
-                    
+
                     return (
                       <div key={idx}>
                         <table className="w-full border-collapse">
@@ -110,16 +110,16 @@ export default function OutputDisplay({ content }: OutputDisplayProps) {
                   }
                 }
               }
-              
+
               // Skip sections that only contain table markers
               if (section.trim() === '[TABLE_START]' || section.trim() === '[TABLE_END]') {
                 return null;
               }
-              
+
               // Regular text sections (remove any stray markers)
               const cleanSection = section.replace(/\[TABLE_START\]\n?/g, '').replace(/\[TABLE_END\]\n?/g, '');
               if (!cleanSection.trim()) return null;
-              
+
               return (
                 <div key={idx} className="text-sm whitespace-pre-wrap leading-relaxed">
                   {cleanSection}

@@ -11,21 +11,22 @@ interface AdditionalNotesInputProps {
 export default function AdditionalNotesInput({ value, onChange }: AdditionalNotesInputProps) {
   const handlePrefillSideEffects = () => {
     const sideEffectsText = "Explained side effects of all vaccinations.\nTolerated vaccination well\n\n";
-    
+
     // Check if the side effects note already exists
     if (value.includes("Explained side effects of all vaccinations")) {
       return; // Don't add if already present
     }
-    
+
     // Insert at the beginning of the text
     const updatedValue = sideEffectsText + value;
     onChange(updatedValue);
   };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <Label htmlFor="additional-notes" className="text-sm font-medium">
+    <div className="bg-white rounded-lg shadow-sm border border-card-border p-4 md:p-6">
+      <h3 className="text-sm md:text-base font-semibold text-foreground mb-4">Additional Notes</h3>
+      <div className="flex items-center justify-between mb-2">
+        <Label htmlFor="additional-notes" className="text-xs md:text-sm font-medium">
           Additional Notes
         </Label>
         <Button
