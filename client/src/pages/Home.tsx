@@ -99,9 +99,23 @@ export default function Home() {
     if (selectedMilestoneId && templates.length > 0) {
       const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
       if (selectedTemplate) {
+        // Dynamically adjust follow-up plan based on PCV vaccine selection
+        let adjustedNotes = additionalNotes;
+        
+        // Check if PCV15 or PCV20 is selected
+        const isPCV15Selected = optionalVaccineSelections['PCV15'] === true;
+        const isPCV20Selected = optionalVaccineSelections['PCV20'] === true;
+        
+        // Replace PCV13 with the selected alternative
+        if (isPCV15Selected) {
+          adjustedNotes = adjustedNotes.replace(/PCV13/g, 'PCV15');
+        } else if (isPCV20Selected) {
+          adjustedNotes = adjustedNotes.replace(/PCV13/g, 'PCV20');
+        }
+        
         const output = formatClinicalNotes(
           selectedTemplate, 
-          additionalNotes, 
+          adjustedNotes, 
           globalVaccineLots, 
           cdsDone, 
           cdsFreeText,
