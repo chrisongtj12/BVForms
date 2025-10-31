@@ -56,10 +56,6 @@ export function formatClinicalNotes(
 
   let output = `Date of Visit: ${today}\n\n`;
 
-  if (additionalNotes.trim()) {
-    output += `Additional Notes:\n${additionalNotes.trim()}\n\n`;
-  }
-
   output += `Vaccine Administration Documentation\n\n`;
 
   // Create table header
@@ -93,6 +89,11 @@ export function formatClinicalNotes(
     } else if (paymentMode === "other" && paymentOtherText.trim()) {
       output += `Mode of payment: ${paymentOtherText.trim()}\n`;
     }
+  }
+
+  // Add additional notes at the bottom
+  if (additionalNotes.trim()) {
+    output += `\nAdditional Notes:\n${additionalNotes.trim()}\n`;
   }
 
   return output;
