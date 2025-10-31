@@ -25,6 +25,19 @@ export function formatClinicalNotes(
     checkedVaccines = checkedVaccines.filter(v => v.name !== 'Prevenar 13');
   }
 
+  // Populate lot numbers from global settings if empty
+  checkedVaccines = checkedVaccines.map(vaccine => {
+    if (!vaccine.lotNumber || vaccine.lotNumber.trim() === '') {
+      const globalLot = globalVaccineLots.find(
+        lot => lot.vaccineName === vaccine.name
+      );
+      if (globalLot) {
+        return { ...vaccine, lotNumber: globalLot.lotNumber };
+      }
+    }
+    return vaccine;
+  });
+
   // Check if CDS was included
   const hasCDS = template.vaccines.some(
     v => v.checked && v.name.toLowerCase().includes('child developmental screening')
