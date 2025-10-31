@@ -32,7 +32,7 @@ export default function Home() {
         // Load templates
         const templatesResponse = await fetch("/api/templates");
         let loadedTemplates: MilestoneTemplate[] = [];
-        
+
         if (templatesResponse.ok) {
           loadedTemplates = await templatesResponse.json();
         }
@@ -59,7 +59,7 @@ export default function Home() {
             });
             return { ...template, vaccines: migratedVaccines };
           });
-          
+
           if (needsMigration) {
             console.log('Migrated templates with checked properties');
             loadedTemplates = migratedTemplates;
@@ -101,18 +101,18 @@ export default function Home() {
       if (selectedTemplate) {
         // Dynamically adjust follow-up plan based on PCV vaccine selection
         let adjustedNotes = additionalNotes;
-        
+
         // Check if PCV15 or PCV20 is selected
         const isPCV15Selected = optionalVaccineSelections['PCV15'] === true;
         const isPCV20Selected = optionalVaccineSelections['PCV20'] === true;
-        
+
         // Replace PCV13 with the selected alternative
         if (isPCV15Selected) {
           adjustedNotes = adjustedNotes.replace(/PCV13/g, 'PCV15');
         } else if (isPCV20Selected) {
           adjustedNotes = adjustedNotes.replace(/PCV13/g, 'PCV20');
         }
-        
+
         const output = formatClinicalNotes(
           selectedTemplate, 
           adjustedNotes, 
@@ -131,17 +131,17 @@ export default function Home() {
   // Reset optional vaccine selections and set prefill data when milestone changes
   useEffect(() => {
     setOptionalVaccineSelections({});
-    
+
     // Prefill CDS based on milestone
     const cdsYesMilestones = ['2month', '4month', '12month', '18month'];
     const cdsNoMilestones = ['6month', '15month'];
-    
+
     if (cdsYesMilestones.includes(selectedMilestoneId)) {
       setCdsDone('yes');
     } else if (cdsNoMilestones.includes(selectedMilestoneId)) {
       setCdsDone('no');
     }
-    
+
     // Prefill follow-up plan based on milestone
     const followUpPlans: Record<string, string> = {
       '2month': '\n\nFollow up plan:\nNext visit 4m Doctor BV for 5in1, PCV13\n',
@@ -151,32 +151,62 @@ export default function Home() {
       '15month': '\n\nFollow up plan:\nNext visit 18m doctor BV for 5in1 and flu\n',
       '18month': '\n\nFollow up plan:\nDischarge\n',
     };
-    
+
     const followUpPlan = followUpPlans[selectedMilestoneId] || '\n\nFollow up plan: \n';
     setAdditionalNotes(followUpPlan);
   }, [selectedMilestoneId]);
 
-  // Update Additional Notes when PCV vaccine selection changes
+  // Update Additional Notes when PCV or Rotarix vaccine selection changes
   useEffect(() => {
     const isPCV15Selected = optionalVaccineSelections['PCV15'] === true;
     const isPCV20Selected = optionalVaccineSelections['PCV20'] === true;
-    
-    if (isPCV15Selected || isPCV20Selected) {
-      setAdditionalNotes(prevNotes => {
-        if (isPCV15Selected) {
-          return prevNotes.replace(/PCV13/g, 'PCV15');
-        } else if (isPCV20Selected) {
-          return prevNotes.replace(/PCV13/g, 'PCV20');
+    const isRotarixSelected = optionalVaccineSelections['Rotarix'] === true;
+    const isRotarixNo = optionalVaccineSelections['Rotarix'] === false;
+
+    setAdditionalNotes(prevNotes => {
+      let updatedNotes = prevNotes;
+
+      // For 2-month visit, handle Rotarix inclusion/exclusion
+      if (selectedMilestoneId === '2month') {
+        if (isRotarixSelected && !updatedNotes.includes('Rotarix D2')) {
+          // Include Rotarix D2 - check all possible PCV variants
+          if (updatedNotes.includes('Next visit 4m Doctor BV for 5in1, PCV13\n')) {
+            updatedNotes = updatedNotes.replace(
+              'Next visit 4m Doctor BV for 5in1, PCV13\n',
+              'Next visit 4m Doctor BV for 5in1, PCV13 and Rotarix D2\n'
+            );
+          } else if (updatedNotes.includes('Next visit 4m Doctor BV for 5in1, PCV15\n')) {
+            updatedNotes = updatedNotes.replace(
+              'Next visit 4m Doctor BV for 5in1, PCV15\n',
+              'Next visit 4m Doctor BV for 5in1, PCV15 and Rotarix D2\n'
+            );
+          } else if (updatedNotes.includes('Next visit 4m Doctor BV for 5in1, PCV20\n')) {
+            updatedNotes = updatedNotes.replace(
+              'Next visit 4m Doctor BV for 5in1, PCV20\n',
+              'Next visit 4m Doctor BV for 5in1, PCV20 and Rotarix D2\n'
+            );
+          }
+        } else if (isRotarixNo && updatedNotes.includes('Rotarix D2')) {
+          // Exclude Rotarix D2
+          updatedNotes = updatedNotes.replace(' and Rotarix D2', '');
         }
-        return prevNotes;
-      });
-    }
-  }, [optionalVaccineSelections]);
+      }
+
+      // Handle PCV vaccine replacement
+      if (isPCV15Selected) {
+        updatedNotes = updatedNotes.replace(/PCV13/g, 'PCV15');
+      } else if (isPCV20Selected) {
+        updatedNotes = updatedNotes.replace(/PCV13/g, 'PCV20');
+      }
+
+      return updatedNotes;
+    });
+  }, [optionalVaccineSelections, selectedMilestoneId]);
 
   const handleSaveTemplates = async (updatedTemplates: MilestoneTemplate[], updatedGlobalLots: GlobalVaccineLot[]) => {
     console.log('Saving templates:', updatedTemplates);
     console.log('Saving global lots:', updatedGlobalLots);
-    
+
     try {
       // Save to server
       await fetch("/api/templates", {
@@ -190,11 +220,11 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedGlobalLots),
       });
-      
+
       // Update state after successful save
       setTemplates(updatedTemplates);
       setGlobalVaccineLots(updatedGlobalLots);
-      
+
       // Ensure selected milestone is still valid
       if (updatedTemplates.length > 0 && !updatedTemplates.find(t => t.id === selectedMilestoneId)) {
         setSelectedMilestoneId(updatedTemplates[0].id);
@@ -290,7 +320,7 @@ export default function Home() {
                 Reset Questions
               </Button>
             </div>
-            
+
             <div className="space-y-3">
               <Label className="text-sm font-medium">CDS done during this visit?</Label>
               <RadioGroup value={cdsDone} onValueChange={(value) => setCdsDone(value as "yes" | "no" | "other")}>
