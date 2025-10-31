@@ -70,7 +70,7 @@ export function formatClinicalNotes(
   ]);
 
   // Use multiple spaces to separate columns instead of padding
-  const columnSeparator = '          '; // 10 spaces between columns
+  const columnSeparator = '                    '; // 20 spaces between columns
 
   // Format header with space separation
   const headerLine = headers.join(columnSeparator);
