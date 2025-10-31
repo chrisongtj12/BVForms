@@ -14,7 +14,9 @@ export default function OutputDisplay({ content }: OutputDisplayProps) {
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(content);
+      // Remove table markers for clipboard (for Avixo compatibility)
+      const clipboardText = content.replace(/\[TABLE_START\]\n/g, '').replace(/\[TABLE_END\]\n/g, '');
+      await navigator.clipboard.writeText(clipboardText);
       setCopied(true);
       toast({
         title: "Copied to clipboard",
@@ -59,47 +61,68 @@ export default function OutputDisplay({ content }: OutputDisplayProps) {
         {content ? (
           <div className="space-y-4 min-h-96">
             {content.split('\n\n').map((section, idx) => {
-              // Check if this section is the vaccine table
-              if (section.includes('Vaccine Name\tDosage Sequence\tLot Number')) {
-                const lines = section.split('\n');
-                const headers = lines[0].split('\t');
-                const rows = lines.slice(1).filter(line => line.trim());
-                
-                return (
-                  <div key={idx}>
-                    <table className="w-full border-collapse">
-                      <thead>
-                        <tr className="bg-muted/50">
-                          {headers.map((header, i) => (
-                            <th key={i} className="border border-border p-3 text-left font-semibold text-sm">
-                              {header}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {rows.map((row, i) => {
-                          const cells = row.split('\t');
-                          return (
-                            <tr key={i} className="border-b border-border">
-                              {cells.map((cell, j) => (
-                                <td key={j} className="border border-border p-3 text-sm">
-                                  {cell}
-                                </td>
+              // Check if this section contains the vaccine table
+              if (section.includes('[TABLE_START]')) {
+                // Extract the table content between markers
+                const tableMatch = section.match(/\[TABLE_START\]\n([\s\S]*?)\[TABLE_END\]/);
+                if (tableMatch) {
+                  const tableContent = tableMatch[1];
+                  const lines = tableContent.split('\n').filter(line => line.trim());
+                  
+                  if (lines.length > 0) {
+                    // Parse the header line (space-padded)
+                    const headerLine = lines[0];
+                    const headers = ['Vaccine Name', 'Dosage Sequence', 'Lot Number'];
+                    
+                    // Parse data rows (space-padded)
+                    const dataRows = lines.slice(1).map(line => {
+                      // Split by finding the positions based on header widths
+                      const parts = line.split(/\s{2,}/); // Split by 2+ spaces
+                      return parts.filter(p => p.trim());
+                    });
+                    
+                    return (
+                      <div key={idx}>
+                        <table className="w-full border-collapse">
+                          <thead>
+                            <tr className="bg-muted/50">
+                              {headers.map((header, i) => (
+                                <th key={i} className="border border-border p-3 text-left font-semibold text-sm">
+                                  {header}
+                                </th>
                               ))}
                             </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                );
+                          </thead>
+                          <tbody>
+                            {dataRows.map((cells, i) => (
+                              <tr key={i} className="border-b border-border">
+                                {cells.map((cell, j) => (
+                                  <td key={j} className="border border-border p-3 text-sm">
+                                    {cell}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    );
+                  }
+                }
               }
               
-              // Regular text sections
+              // Skip sections that only contain table markers
+              if (section.trim() === '[TABLE_START]' || section.trim() === '[TABLE_END]') {
+                return null;
+              }
+              
+              // Regular text sections (remove any stray markers)
+              const cleanSection = section.replace(/\[TABLE_START\]\n?/g, '').replace(/\[TABLE_END\]\n?/g, '');
+              if (!cleanSection.trim()) return null;
+              
               return (
                 <div key={idx} className="text-sm whitespace-pre-wrap leading-relaxed">
-                  {section}
+                  {cleanSection}
                 </div>
               );
             })}

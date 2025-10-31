@@ -58,6 +58,9 @@ export function formatClinicalNotes(
 
   output += `Vaccine Administration Documentation\n\n`;
 
+  // Add table start marker for UI to detect
+  output += `[TABLE_START]\n`;
+  
   // Find the maximum width for each column to ensure proper alignment with spaces
   const maxVaccineNameWidth = Math.max(
     'Vaccine Name'.length,
@@ -82,7 +85,8 @@ export function formatClinicalNotes(
     output += `${vaccineName}${dosageSeq}${lotNum}\n`;
   });
 
-  output += `\n`;
+  // Add table end marker
+  output += `[TABLE_END]\n\n`;
 
   if (cdsDone === "yes") {
     output += `CDS Done by you during this visit?: Yes\n`;
