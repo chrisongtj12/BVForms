@@ -69,17 +69,17 @@ export function formatClinicalNotes(
     v.lotNumber
   ]);
 
-  // Use fixed column widths for consistent alignment
-  const colWidths = [30, 20, 15]; // Fixed widths for each column
+  // Use fixed column widths for consistent alignment with extra spacing
+  const colWidths = [40, 30, 20]; // Increased widths for better alignment
 
-  // Format header
+  // Format header with extra spacing between columns
   const headerLine = headers
     .map((h, i) => h.padEnd(colWidths[i]))
-    .join('');
+    .join('     '); // 5 extra spaces between columns
 
-  // Format data rows
+  // Format data rows with extra spacing between columns
   const dataLines = rows
-    .map(row => row.map((cell, i) => cell.padEnd(colWidths[i])).join(''))
+    .map(row => row.map((cell, i) => cell.padEnd(colWidths[i])).join('     ')) // 5 extra spaces between columns
     .join('\n');
 
   const tableContent = `${headerLine}\n${dataLines}`;
