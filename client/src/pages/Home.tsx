@@ -86,11 +86,11 @@ export default function Home() {
             <p className="text-xs font-medium text-muted-foreground px-3 mb-2">
               SELECT MILESTONE
             </p>
-            {templates.map((template) => (
+            {templates.length > 0 && templates.map((template) => (
               <MilestoneButton
                 key={template.id}
                 name={template.name}
-                vaccineCount={template.vaccines.length}
+                vaccineCount={template.vaccines.filter(v => v.checked).length}
                 isActive={selectedMilestoneId === template.id}
                 onClick={() => setSelectedMilestoneId(template.id)}
               />
