@@ -95,10 +95,21 @@ export default function Home() {
   }, [selectedMilestoneId, additionalNotes, cdsDone, templates, globalVaccineLots]);
 
   const handleSaveTemplates = (updatedTemplates: MilestoneTemplate[], updatedGlobalLots: GlobalVaccineLot[]) => {
-    setTemplates(updatedTemplates);
-    setGlobalVaccineLots(updatedGlobalLots);
+    console.log('Saving templates:', updatedTemplates);
+    console.log('Saving global lots:', updatedGlobalLots);
+    
+    // Save to localStorage first
     localStorage.setItem("vaccineTemplates", JSON.stringify(updatedTemplates));
     localStorage.setItem("globalVaccineLots", JSON.stringify(updatedGlobalLots));
+    
+    // Then update state
+    setTemplates(updatedTemplates);
+    setGlobalVaccineLots(updatedGlobalLots);
+    
+    // Ensure selected milestone is still valid
+    if (updatedTemplates.length > 0 && !updatedTemplates.find(t => t.id === selectedMilestoneId)) {
+      setSelectedMilestoneId(updatedTemplates[0].id);
+    }
   };
 
   const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
