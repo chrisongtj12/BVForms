@@ -28,6 +28,7 @@ export default function Home() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const isMobile = useIsMobile();
+  const [influenzaDose, setInfluenzaDose] = useState<"dose1" | "dose2">("dose1"); // Added state for influenza dose
 
   useEffect(() => {
     // Load data from server
@@ -118,19 +119,20 @@ export default function Home() {
         }
 
         const output = formatClinicalNotes(
-          selectedTemplate, 
-          adjustedNotes, 
-          globalVaccineLots, 
-          cdsDone, 
+          selectedTemplate,
+          adjustedNotes,
+          globalVaccineLots,
+          cdsDone,
           cdsFreeText,
           optionalVaccineSelections,
           paymentMode,
-          paymentOtherText
+          paymentOtherText,
+          influenzaDose // Pass influenzaDose to formatClinicalNotes
         );
         setGeneratedOutput(output);
       }
     }
-  }, [selectedMilestoneId, additionalNotes, cdsDone, cdsFreeText, optionalVaccineSelections, paymentMode, paymentOtherText, templates, globalVaccineLots]);
+  }, [selectedMilestoneId, additionalNotes, cdsDone, cdsFreeText, optionalVaccineSelections, paymentMode, paymentOtherText, templates, globalVaccineLots, influenzaDose]); // Add influenzaDose to dependency array
 
   // Reset optional vaccine selections and set prefill data when milestone changes
   useEffect(() => {
@@ -245,6 +247,7 @@ export default function Home() {
     setPaymentMode("cda");
     setPaymentOtherText("");
     setAdditionalNotes("");
+    setInfluenzaDose("dose1"); // Reset influenza dose
   };
 
   const selectedTemplate = templates.find(t => t.id === selectedMilestoneId);
@@ -255,9 +258,9 @@ export default function Home() {
   const SidebarContent = () => (
     <>
       <div className="p-4 md:p-6 border-b border-sidebar-border bg-white">
-        <img 
-          src="/speedoc-logo.jpg" 
-          alt="Speedoc" 
+        <img
+          src="/speedoc-logo.jpg"
+          alt="Speedoc"
           className="h-10 md:h-12"
           data-testid="image-speedoc-logo"
         />
@@ -360,7 +363,7 @@ export default function Home() {
                   <span className="hidden sm:inline">Reset</span>
                 </Button>
               </div>
-              
+
               <div className="space-y-4 md:space-y-5">
                 <div className="space-y-3">
                   <Label className="text-sm font-medium">CDS done during this visit?</Label>
@@ -399,37 +402,92 @@ export default function Home() {
                     <div className="space-y-3">
                       {selectedTemplate.vaccines
                         .filter(v => !v.checked)
-                        .map((vaccine, index) => (
-                          <div key={`${vaccine.name}-${index}`} className="space-y-2">
-                            <Label className="text-sm font-medium text-muted-foreground">{vaccine.name}</Label>
-                            <RadioGroup 
-                              value={optionalVaccineSelections[vaccine.name] === true ? "yes" : "no"} 
-                              onValueChange={(value) => {
-                                setOptionalVaccineSelections(prev => ({
-                                  ...prev,
-                                  [vaccine.name]: value === "yes"
-                                }));
-                              }}
-                            >
-                              <div className="flex items-center space-x-6">
-                                <div className="flex items-center space-x-2">
-                                  <RadioGroupItem value="yes" id={`${vaccine.name}-yes`} />
-                                  <Label htmlFor={`${vaccine.name}-yes`} className="font-normal cursor-pointer">Yes</Label>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                  <RadioGroupItem value="no" id={`${vaccine.name}-no`} />
-                                  <Label htmlFor={`${vaccine.name}-no`} className="font-normal cursor-pointer">No</Label>
-                                </div>
+                        .map((vaccine) => {
+                          // Special handling for Influenza to include dose selection
+                          if (vaccine.name.toLowerCase().includes('influenza')) {
+                            return (
+                              <div key={vaccine.name} className="space-y-2">
+                                <Label className="text-sm font-medium text-muted-foreground">{vaccine.name}</Label>
+                                <RadioGroup
+                                  value={optionalVaccineSelections[vaccine.name] === true ? "yes" : "no"}
+                                  onValueChange={(value) => {
+                                    setOptionalVaccineSelections(prev => ({
+                                      ...prev,
+                                      [vaccine.name]: value === "yes"
+                                    }));
+                                  }}
+                                >
+                                  <div className="flex items-center space-x-6">
+                                    <div className="flex items-center space-x-2">
+                                      <RadioGroupItem value="yes" id={`${vaccine.name}-yes`} />
+                                      <Label htmlFor={`${vaccine.name}-yes`} className="font-normal cursor-pointer">Yes</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                      <RadioGroupItem value="no" id={`${vaccine.name}-no`} />
+                                      <Label htmlFor={`${vaccine.name}-no`} className="font-normal cursor-pointer">No</Label>
+                                    </div>
+                                  </div>
+                                </RadioGroup>
+
+                                {/* Dose selection for Influenza if selected */}
+                                {optionalVaccineSelections[vaccine.name] === true && (
+                                  <div className="ml-6 mt-2 space-y-2">
+                                    <Label className="text-sm font-medium">Influenza Dose</Label>
+                                    <RadioGroup
+                                      value={influenzaDose}
+                                      onValueChange={(value: "dose1" | "dose2") => setInfluenzaDose(value)}
+                                    >
+                                      <div className="flex items-center space-x-6">
+                                        <div className="flex items-center space-x-2">
+                                          <RadioGroupItem value="dose1" id="influenza-dose1" />
+                                          <Label htmlFor="influenza-dose1" className="font-normal cursor-pointer">Dose 1</Label>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                          <RadioGroupItem value="dose2" id="influenza-dose2" />
+                                          <Label htmlFor="influenza-dose2" className="font-normal cursor-pointer">Dose 2</Label>
+                                        </div>
+                                      </div>
+                                    </RadioGroup>
+                                  </div>
+                                )}
                               </div>
-                            </RadioGroup>
-                          </div>
-                        ))}
+                            );
+                          } else {
+                            // Default handling for other optional vaccines
+                            return (
+                              <div key={vaccine.name} className="space-y-2">
+                                <Label className="text-sm font-medium text-muted-foreground">{vaccine.name}</Label>
+                                <RadioGroup
+                                  value={optionalVaccineSelections[vaccine.name] === true ? "yes" : "no"}
+                                  onValueChange={(value) => {
+                                    setOptionalVaccineSelections(prev => ({
+                                      ...prev,
+                                      [vaccine.name]: value === "yes"
+                                    }));
+                                  }}
+                                >
+                                  <div className="flex items-center space-x-6">
+                                    <div className="flex items-center space-x-2">
+                                      <RadioGroupItem value="yes" id={`${vaccine.name}-yes`} />
+                                      <Label htmlFor={`${vaccine.name}-yes`} className="font-normal cursor-pointer">Yes</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                      <RadioGroupItem value="no" id={`${vaccine.name}-no`} />
+                                      <Label htmlFor={`${vaccine.name}-no`} className="font-normal cursor-pointer">No</Label>
+                                    </div>
+                                  </div>
+                                </RadioGroup>
+                              </div>
+                            );
+                          }
+                        })}
                     </div>
                   </div>
                 )}
 
+
                 {selectedTemplate && Object.entries(optionalVaccineSelections).some(
-                  ([vaccineName, isSelected]) => 
+                  ([vaccineName, isSelected]) =>
                     isSelected === true && !vaccineName.toLowerCase().includes('influenza')
                 ) && (
                   <div className="space-y-3">
@@ -470,7 +528,7 @@ export default function Home() {
               </div>
             </div>
 
-            <AdditionalNotesInput 
+            <AdditionalNotesInput
               value={additionalNotes}
               onChange={setAdditionalNotes}
             />

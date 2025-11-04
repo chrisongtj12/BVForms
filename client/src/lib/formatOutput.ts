@@ -10,7 +10,8 @@ export function formatClinicalNotes(
   cdsFreeText: string = "",
   optionalVaccineSelections: Record<string, boolean> = {},
   paymentMode: "cda" | "credit_card" | "paynow" | "other" = "cda",
-  paymentOtherText: string = ""
+  paymentOtherText: string = "",
+  influenzaDose?: "dose1" | "dose2"
 ): string {
   const today = new Date().toLocaleDateString('en-GB');
 
@@ -24,7 +25,16 @@ export function formatClinicalNotes(
       // Include if checked by default, or if it's an optional vaccine that was selected
       return v.checked || optionalVaccineSelections[v.name] === true;
     }
-  );
+  ).map(v => {
+    // Update dosage sequence for Influenza based on user selection
+    if (v.name.toLowerCase().includes('influenza') && influenzaDose) {
+      return {
+        ...v,
+        dosageSequence: influenzaDose === "dose1" ? "Dose 1" : "Dose 2"
+      };
+    }
+    return v;
+  });
 
   // Handle pneumococcal vaccine exclusivity
   const checkedPneumococcal = checkedVaccines.filter(v =>
