@@ -25,16 +25,7 @@ export function formatClinicalNotes(
       // Include if checked by default, or if it's an optional vaccine that was selected
       return v.checked || optionalVaccineSelections[v.name] === true;
     }
-  ).map(v => {
-    // Update dosage sequence for Influenza based on user selection
-    if (v.name.toLowerCase().includes('influenza') && influenzaDose) {
-      return {
-        ...v,
-        dosageSequence: influenzaDose === "dose1" ? "Dose 1" : "Dose 2"
-      };
-    }
-    return v;
-  });
+  );
 
   // Handle pneumococcal vaccine exclusivity
   const checkedPneumococcal = checkedVaccines.filter(v =>
@@ -46,17 +37,26 @@ export function formatClinicalNotes(
     checkedVaccines = checkedVaccines.filter(v => v.name !== 'Prevenar 13');
   }
 
-  // Populate lot numbers from global settings if empty
+  // Populate lot numbers from global settings if empty, then update dosage sequence for Influenza
   checkedVaccines = checkedVaccines.map(vaccine => {
-    if (!vaccine.lotNumber || vaccine.lotNumber.trim() === '') {
+    let updatedVaccine = { ...vaccine };
+    
+    // Populate lot number from global settings if empty
+    if (!updatedVaccine.lotNumber || updatedVaccine.lotNumber.trim() === '') {
       const globalLot = globalVaccineLots.find(
-        lot => lot.vaccineName === vaccine.name
+        lot => lot.vaccineName === updatedVaccine.name
       );
       if (globalLot) {
-        return { ...vaccine, lotNumber: globalLot.lotNumber };
+        updatedVaccine.lotNumber = globalLot.lotNumber;
       }
     }
-    return vaccine;
+    
+    // Update dosage sequence for Influenza based on user selection
+    if (updatedVaccine.name.toLowerCase().includes('influenza') && influenzaDose) {
+      updatedVaccine.dosageSequence = influenzaDose === "dose1" ? "Dose 1" : "Dose 2";
+    }
+    
+    return updatedVaccine;
   });
 
   // Check if CDS was included
